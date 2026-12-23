@@ -1,0 +1,68 @@
+[project]
+name = "cancer-ann"
+version = "2.0.0"
+description = "A 2020 neural network for breast-cancer diagnosis, re-examined: what the 97% was worth, and what the data can and cannot say."
+readme = "README.md"
+authors = [{ name = "Piotr Drużdżel" }]
+requires-python = ">=3.12"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "scikit-learn>=1.10.0",
+    "torch>=2.16.0",
+]
+
+[project.scripts]
+cancer-ann = "cancer_ann.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.11.17,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "cancer_ann"
+
+# Linux gets the CPU-only build of PyTorch, which keeps CI small. Nothing here needs a GPU:
+# the whole project runs in a few minutes on a laptop processor.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+extend-exclude = ["legacy"] # the 2020 notebook stays exactly as it was
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "C4", "NPY", "PD", "RUF"]
+ignore = [
+    "E501",  # the formatter wraps what it can; long strings and tables stay readable as they are
+    "PD011", # .to_numpy() is used; the rule also flags NumPy's own .values
+]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+mypy_path = "tests"
+untyped_calls_exclude = ["torch"] # Tensor.backward and friends carry no annotations
+
+[[tool.mypy.overrides]]
+module = ["sklearn.*", "matplotlib.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.5.0",
+    "pandas-stubs>=3.1.2.261202",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]

@@ -1,0 +1,50 @@
+{
+  "rows": 569,
+  "rows_with_the_same_features": 569,
+  "label_column": "benign_0__mal_1",
+  "coded_as": {
+    "malignant": {
+      "0": 212,
+      "1": 0
+    },
+    "benign": {
+      "0": 0,
+      "1": 357
+    }
+  },
+  "column_name_is_right": false,
+  "by_value": {
+    "0": {
+      "tumours": 212,
+      "mean_radius": 17.46283,
+      "mean_worst_area": 1422.286321
+    },
+    "1": {
+      "tumours": 357,
+      "mean_radius": 12.146524,
+      "mean_worst_area": 558.89944
+    }
+  },
+  "correlation_with_the_label_column": {
+    "worst concave points": -0.793566,
+    "worst perimeter": -0.782914,
+    "worst radius": -0.776454,
+    "mean radius": -0.730029
+  },
+  "reported_2020": {
+    "n": 114,
+    "malignant": 43,
+    "benign": 71,
+    "missed": 1,
+    "false_alarms": 2,
+    "accuracy": 0.973684,
+    "accuracy_ci": [
+      0.925475,
+      0.99101
+    ],
+    "sensitivity_ci": [
+      0.87941,
+      0.995883
+    ]
+  }
+}

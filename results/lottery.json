@@ -1,0 +1,35 @@
+{
+  "splits": 200,
+  "test_size": 114,
+  "network_accuracy": {
+    "mean": 0.971754,
+    "sd": 0.015108,
+    "min": 0.912281,
+    "max": 1.0,
+    "q025": 0.938596,
+    "median": 0.973684,
+    "q975": 1.0
+  },
+  "logistic_accuracy": {
+    "mean": 0.977632,
+    "sd": 0.012491,
+    "min": 0.947368,
+    "max": 1.0
+  },
+  "network_missed": {
+    "mean": 2.05,
+    "sd": 1.358946,
+    "min": 0.0,
+    "max": 7.0
+  },
+  "logistic_missed": {
+    "mean": 1.84,
+    "sd": 1.301101,
+    "min": 0.0,
+    "max": 6.0
+  },
+  "network_better": 31,
+  "same": 71,
+  "logistic_better": 98,
+  "at_least_as_good_as_2020": 121
+}
