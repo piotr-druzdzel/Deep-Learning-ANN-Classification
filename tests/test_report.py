@@ -19,6 +19,22 @@ def test_the_models_table_has_one_row_per_model_best_first() -> None:
     assert 'Always answer "benign"' in table[-1]
 
 
+def test_differences_are_written_with_a_real_minus_and_an_unsigned_zero() -> None:
+    assert report._signed(-0.61) == "\u22120.6"
+    assert report._signed(0.21) == "+0.2"
+    assert report._signed(-0.03) == "0.0"
+    assert report._signed(0.0) == "0.0"
+
+
+def test_every_model_but_the_regression_is_set_against_it() -> None:
+    rows = report.models_table(ROOT / "results").splitlines()[2:]
+    last = {line.split("|")[1].strip(" *"): line.split("|")[6].strip() for line in rows}
+
+    assert last[TITLES["logistic"]] == ""
+    assert all(" to " in cell for title, cell in last.items() if title != TITLES["logistic"])
+    assert last[TITLES["always_benign"]].startswith("\u2212")
+
+
 def test_the_features_table_has_one_row_per_group() -> None:
     assert len(report.features_table(ROOT / "results").splitlines()) == 2 + len(report.GROUPS)
 

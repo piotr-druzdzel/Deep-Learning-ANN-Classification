@@ -18,6 +18,7 @@ import pandas as pd
 import torch
 from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import MinMaxScaler
 from torch import nn
 
 
@@ -140,9 +141,11 @@ def predict(model: Network, x: np.ndarray) -> np.ndarray:
 
 
 class NetworkClassifier(ClassifierMixin, BaseEstimator):  # type: ignore[misc]
-    """The network as a scikit-learn estimator, so that it can be cross-validated like the rest.
+    """The 2020 recipe as a scikit-learn estimator, so that it can be cross-validated like the rest.
 
-    Part of the training data is set aside to decide when to stop, as the notebook did.
+    As in the notebook, a quarter of the training data is set aside to decide when to stop, and
+    the features are scaled to 0..1 with the minima and maxima of the rows the weights are
+    fitted on. The weights therefore see three quarters of what another model would get.
     """
 
     def __init__(
@@ -160,12 +163,22 @@ class NetworkClassifier(ClassifierMixin, BaseEstimator):  # type: ignore[misc]
             stratify=y,
             random_state=self.seed,
         )
-        self.training_ = train(x_train, y_train, x_validation, y_validation, self.recipe, self.seed)
+        self.scaler_ = MinMaxScaler().fit(x_train)
+        self.training_ = train(
+            self.scaler_.transform(x_train),
+            y_train,
+            self.scaler_.transform(x_validation),
+            y_validation,
+            self.recipe,
+            self.seed,
+        )
         self.classes_ = np.array([0, 1])
         return self
 
     def predict_proba(self, X: np.ndarray) -> np.ndarray:
-        malignant = predict(self.training_.model, np.asarray(X, dtype=float))
+        malignant = predict(
+            self.training_.model, self.scaler_.transform(np.asarray(X, dtype=float))
+        )
         return np.column_stack([1 - malignant, malignant])
 
     def predict(self, X: np.ndarray) -> np.ndarray:

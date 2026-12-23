@@ -6,19 +6,19 @@
 
 In June 2020 I trained a small neural network on the Wisconsin breast-cancer data. It told malignant tumours from benign ones with **97% accuracy** on 114 patients it had not seen.
 
-In 2026 I went back to find out what that number was worth. The 97% holds. Nearly everything around it turned out to be more interesting than the number: the labels were upside down, the result was one draw from a range of 91% to 100%, and the simplest model there is does better than the network.
+In 2026 I went back to find out what that number was worth. The 97% holds. Nearly everything around it turned out to be more interesting than the number: the labels were upside down, the result was one draw from a range of 91% to 100%, and a model with 31 parameters scores at least as high as the network with its 1,771.
 
-![Dot plot of the accuracy of nine models in repeated cross-validation. Logistic regression is first with 97.8%, the 2020 neural network has 97.3%, a single question about one feature 88.9%.](images/models.png)
+![Dot plot of the accuracy of nine models in repeated cross-validation. Logistic regression is first with 97.8%, the support-vector machine has 97.6%, the 2020 neural network 97.2%, a single question about one feature 88.9%.](images/models.png)
 
 ## In short
 
 - **The labels were upside down.** The course file calls its label column `benign_0__mal_1`. In the data, 0 is malignant and 1 is benign. The notebook trusted the name, so every "malignant" in its report means benign. The accuracy is not affected; the two kinds of mistake swap places.
-- **The 97% was one draw.** The same network, on the same 114 test patients, gets between 1 and 5 of them wrong depending only on its random starting weights. Over 200 different splits of the patients it scores between 91% and 100%.
-- **It did not need a neural network.** A logistic regression with 31 parameters scores 97.8% in cross-validation. The network has 1,771, scores 97.3%, and loses in nine repeats out of ten. The authors of the data reported 97.5% in 1995, from a single plane through three features.
-- **The network is too sure of itself.** Of its 15.5 mistakes per round, it makes 5.8 with more than 99% confidence; the logistic regression, 1.0 of 12.5. To catch 99 cancers in 100, the network has to raise a false alarm for 45% of the benign tumours. The logistic regression needs 13%.
-- **Four cancers fool every model.** 501 of the 569 tumours are never misdiagnosed by any of the eight serious models. Four malignant ones are missed by all of them: by every measurement in the data, they look benign.
-- **Ten features carry the diagnosis.** The ten "worst" values, which describe the largest cell nuclei of each sample, score 97.7% by themselves. All thirty score 97.8%.
-- **160 patients are enough.** More patients of the same kind would not move the result.
+- **The 97% was one draw.** The same network, on the same 114 test patients, gets between 1 and 5 of them wrong, depending only on the random seed of its training. Over 200 different splits of the patients it scores between 91% and 100%.
+- **It did not need a neural network.** A logistic regression with 31 parameters scores 97.8% in cross-validation. The network has 1,771 and scores 97.2%. The regression is ahead in all ten repeats, but by three or four tumours out of 569: too few to call it better, enough to say that the network was not needed. The authors of the data reported 97.5% in 1995, from a single plane through three features.
+- **The network is too sure of itself.** Of its 15.9 mistakes per round, it makes 5.9 with more than 99% confidence; the logistic regression, 1.0 of 12.5. To catch 99 cancers in 100, the network has to raise at least twice as many false alarms as the regression, in every one of the ten repeats.
+- **Four cancers fool every model.** 498 of the 569 tumours are never misdiagnosed by any of the eight models. Four malignant ones are missed by all eight, every time: on the measurements that separate the classes best, they look like benign tumours.
+- **Ten of the thirty features are enough.** The ten "worst" values (for each measurement, the mean of its three largest values in the sample) score 97.7% by themselves. All thirty score 97.8%.
+- **The simple model needs fewer patients.** With 160 patients, the regression already scores higher than the network does with 455.
 
 Everything here runs in about three minutes on a laptop, without a GPU, and CI redraws every figure from the committed results.
 
@@ -30,8 +30,8 @@ Everything here runs in about three minutes on a laptop, without a GPU, and CI r
 4. [Finding 3: it did not need a neural network](#finding-3-it-did-not-need-a-neural-network)
 5. [Finding 4: the network is too sure of itself](#finding-4-the-network-is-too-sure-of-itself)
 6. [Finding 5: four cancers fool every model](#finding-5-four-cancers-fool-every-model)
-7. [Finding 6: the largest nuclei carry the diagnosis](#finding-6-the-largest-nuclei-carry-the-diagnosis)
-8. [Finding 7: 160 patients are enough](#finding-7-160-patients-are-enough)
+7. [Finding 6: ten of the thirty features are enough](#finding-6-ten-of-the-thirty-features-are-enough)
+8. [Finding 7: the simple model needs fewer patients](#finding-7-the-simple-model-needs-fewer-patients)
 9. [What I would tell myself in 2020](#what-i-would-tell-myself-in-2020)
 10. [The data](#the-data)
 11. [Run it yourself](#run-it-yourself)
@@ -46,7 +46,7 @@ The original project is kept as it was, in [legacy/2020](legacy/2020): the [note
 - **Data:** `cancer_classification.csv` from a deep-learning course. 569 tumours, 30 measurements of their cell nuclei, one label.
 - **Split:** 60% for training, 20% to decide when to stop, 20% for the test.
 - **Network:** three hidden layers of 30, 20 and 10 units with 25% dropout, written in Keras. Early stopping with a patience of 100 epochs.
-- **Result:** 111 of the 114 test patients diagnosed correctly, 97%. The whole notebook ran in 13 seconds.
+- **Result:** 111 of the 114 test patients diagnosed correctly, 97%. The whole notebook ran in 14 seconds.
 
 This review is mostly about what the notebook missed, so it is fair to say first what it already did right:
 
@@ -83,54 +83,64 @@ The pipeline of this repository reads the original file, where a letter says wha
 
 The notebook fixed the random seed of the split, but not of the network. Running it again would have given another number. I ran its recipe again, many times, in two ways.
 
-![Two bar charts of the number of test patients diagnosed wrongly out of 114. With the split of 2020 and thirty different starting weights: between 1 and 5. With two hundred different splits: between 0 and 10. The run of 2020, 3 wrong, sits in the middle of both.](images/lottery.png)
+![Two bar charts of the number of test patients diagnosed wrongly out of 114. With the split of 2020 and thirty different training seeds: between 1 and 5. With two hundred different splits: between 0 and 10. The run of 2020, 3 wrong, sits in the middle of both.](images/lottery.png)
 
-- **Same split, 30 different starting weights.** Between 1 and 5 of the 114 test patients are diagnosed wrongly: an accuracy between 95.6% and 99.1%. The run of 2020, with 3 wrong, was an average one.
-- **200 different splits of the same patients.** Between 0 and 10 wrong: an accuracy between 91.2% and 100%. In 95% of the splits it lies between 93.9% and 100%.
+- **Same split, 30 different seeds.** The seed sets the starting weights, the order of the batches and the dropout; nothing else changes. Between 1 and 5 of the 114 test patients are diagnosed wrongly: an accuracy between 95.6% and 99.1%. The run of 2020, with 3 wrong, was in the middle.
+- **200 different splits of the same patients**, each trained with its own seed. Between 0 and 10 wrong: an accuracy between 91.2% and 100%. In 198 of the 200 splits, at most 7 are wrong (93.9% or more).
 
 A single test on 114 patients cannot say more than that. For 111 right out of 114, the 95% confidence interval runs from 92.5% to 99.1%. For 42 of 43 cancers found, it runs from 88% to 99.6%.
 
 On one split, then, a difference of one percentage point between two models is one patient, and means nothing. The comparisons below use ten-fold cross-validation, repeated ten times, with the same folds for every model.
 
+The replay is written in PyTorch, not in Keras. To see whether that matters, I also ran the notebook's own Keras code 30 times on the split of 2020 ([checks/keras_replay.py](checks/keras_replay.py), with Keras 3.16; the version of 2020 was not recorded). Keras gets between 1 and 5 of the 114 wrong, 3.6 on average, with its best epoch around the 100th. The replay gets between 1 and 5 wrong, 3.4 on average, with its best epoch around the 98th.
+
 ## Finding 3: it did not need a neural network
 
 <!-- results:start -->
-Ten models, each trained and tested 100 times on the same folds (ten-fold cross-validation, repeated ten times). Means over the ten repeats.
+Ten models, each trained and tested 100 times on the same folds (ten-fold cross-validation, repeated ten times). Means over the ten repeats. The last column is the difference in accuracy to the logistic regression, in percentage points, with the interval that 95% of ten thousand redraws of the 569 tumours fall in.
 
-| Model | Accuracy | Cancers missed, of 212 | False alarms, of 357 | AUC |
-|:---|---:|---:|---:|---:|
-| Logistic regression | 97.8% | 8.5 | 4.0 | 0.995 |
-| Support-vector machine | 97.4% | 7.7 | 6.9 | 0.995 |
-| **The 2020 network, best weights kept** | 97.4% | 8.8 | 6.2 | 0.989 |
-| **The 2020 neural network** | 97.3% | 9.4 | 6.1 | 0.988 |
-| Nearest neighbours | 96.7% | 15.2 | 3.6 | 0.986 |
-| Gradient boosting | 96.7% | 12.2 | 6.7 | 0.992 |
-| A plane through three features (1995) | 96.5% | 15.4 | 4.7 | 0.991 |
-| Random forest | 96.2% | 12.7 | 8.8 | 0.990 |
-| One question about one feature | 88.9% | 40.4 | 22.7 | 0.887 |
-| Always answer "benign" | 62.7% | 212.0 | 0.0 | 0.500 |
+| Model | Accuracy | Cancers missed, of 212 | False alarms, of 357 | AUC | Against the regression |
+|:---|---:|---:|---:|---:|---:|
+| Logistic regression | 97.8% | 8.5 | 4.0 | 0.995 |  |
+| Support-vector machine | 97.6% | 8.9 | 4.6 | 0.995 | −0.2 (−1.1 to +0.7) |
+| **The 2020 network, best weights kept** | 97.2% | 9.0 | 6.7 | 0.988 | −0.6 (−1.4 to +0.2) |
+| **The 2020 neural network** | 97.2% | 10.1 | 5.8 | 0.987 | −0.6 (−1.4 to +0.2) |
+| Nearest neighbours | 96.7% | 15.2 | 3.6 | 0.986 | −1.1 (−2.4 to +0.2) |
+| Gradient boosting | 96.7% | 12.2 | 6.7 | 0.992 | −1.1 (−2.4 to +0.1) |
+| Logistic regression on the three features of 1995 | 96.5% | 15.4 | 4.7 | 0.991 | −1.3 (−2.7 to 0.0) |
+| Random forest | 96.2% | 12.8 | 9.1 | 0.990 | −1.7 (−3.1 to −0.2) |
+| One question about one feature | 88.9% | 40.4 | 22.7 | 0.887 | −8.9 (−11.0 to −6.8) |
+| Always answer "benign" | 62.7% | 212.0 | 0.0 | 0.500 | −35.1 (−39.1 to −31.0) |
 
 The same test for a logistic regression that is given only some of the features:
 
 | Logistic regression on | Features | Accuracy | Cancers missed, of 212 | False alarms, of 357 | AUC |
 |:---|---:|---:|---:|---:|---:|
 | All thirty features | 30 | 97.8% | 8.5 | 4.0 | 0.995 |
-| The ten "worst" features (largest nuclei) | 10 | 97.7% | 9.1 | 4.0 | 0.992 |
-| The three features of the 1995 plane | 3 | 96.5% | 15.4 | 4.7 | 0.991 |
+| The ten "worst" values | 10 | 97.7% | 9.1 | 4.0 | 0.992 |
+| The three features chosen in 1995 | 3 | 96.5% | 15.4 | 4.7 | 0.991 |
 | The ten means | 10 | 93.8% | 22.3 | 13.1 | 0.984 |
 | Size only: radius, perimeter, area (mean and worst) | 6 | 92.8% | 27.4 | 13.6 | 0.979 |
+| One feature: the worst perimeter | 1 | 91.7% | 31.0 | 16.2 | 0.975 |
 | The ten standard errors | 10 | 87.6% | 49.7 | 20.7 | 0.942 |
 <!-- results:end -->
 
-- **The logistic regression wins.** It beats the 2020 network in nine of the ten repeats, with 31 parameters against 1,771. On the 200 splits of Finding 2 it is better in 98, the network in 31, and they tie in 71.
-- **No model is more accurate.** The support-vector machine comes closest: it misses slightly fewer cancers, at the price of more false alarms. The forests and the boosted trees are a point behind.
-- **None of the models was tuned.** These are default settings. The claim is not that a logistic regression is the best possible model here, but that the simplest one is at least as good as the network.
+- **The logistic regression is ahead, but not by enough to call it better.** It scores 0.6 of a percentage point more than the 2020 network, and it is ahead in every one of the ten repeats. But 0.6 points are three or four tumours out of 569, and the ten repeats are ten looks at the same tumours. Drawing the 569 tumours again with replacement, ten thousand times, puts the network anywhere from 1.4 points behind the regression to 0.2 points ahead (the last column of the table gives this interval for every model). Tumour by tumour, the network is wrong more often than the regression on 26 tumours and less often on 9. On the 200 splits of Finding 2 the regression is better in 98, the network in 31, and they tie in 71.
+- **It gets there with 31 parameters against 1,771.** That is the finding: a far simpler model scores at least as high.
+- **No model scores higher.** The support-vector machine comes closest, with 97.6%. The forest and the boosted trees are a point or more behind.
+- **None of the models was tuned.** The scikit-learn models run with their default settings (the regression only gets more iterations, so that it converges), and the network is the recipe of 2020. The claim is not that a logistic regression is the best possible model here.
+- **The network gets less data for its weights.** As in 2020, it sets a quarter of its training patients aside to decide when to stop. Every other model learns from all of them.
 
-The data came with a hint. The file that documents it, written by its authors in November 1995, says:
+The data came with a hint. The file that documents it, dated November 1995 by its authors, lists these results:
 
-> sets are linearly separable using all 30 input features [...] best predictive accuracy obtained using one separating plane in the 3-D space of Worst Area, Worst Smoothness and Mean Texture. Estimated accuracy 97.5% using repeated 10-fold crossvalidations.
+> - sets are linearly separable using all 30 input features
+> - best predictive accuracy obtained using one separating plane in the 3-D space of Worst Area, Worst Smoothness and Mean Texture. Estimated accuracy 97.5% using repeated 10-fold crossvalidations. Classifier has correctly diagnosed 176 consecutive new patients as of November 1995.
 
-A problem that a plane can solve does not need three hidden layers. Both statements check out: a logistic regression with next to no regularisation separates all 569 tumours without a mistake, and one restricted to the authors' three features scores 96.5% on new patients. I had not read that file in 2020.
+A problem that a plane can solve does not need three hidden layers. I had not read that file in 2020.
+
+- **The first statement checks out here.** A logistic regression with next to no regularisation separates all 569 tumours without a mistake.
+- **The second I can only approach.** The authors found their three features by an exhaustive search and placed the plane with a linear program. A plain logistic regression on the same three features scores 96.5% in my cross-validation.
+- **The third is the one to envy.** 176 new patients in a row are a test that no cross-validation replaces.
 
 ## Finding 4: the network is too sure of itself
 
@@ -138,80 +148,92 @@ The notebook used early stopping with a patience of 100 epochs. Keras' `EarlySto
 
 ![Line chart of training and validation loss over 192 epochs. The validation loss is lowest at epoch 92, and the weights that were kept are those of epoch 192, where the training loss has fallen further and the validation loss has risen.](images/training.png)
 
-Over the 30 runs of Finding 2, the best epoch was the 98th on average, and the weights kept were those of the 198th. The accuracy hardly notices (97.0% against 97.3% with the best weights), which is why I did not notice either. What changes is how sure the network is.
+The chart shows one of the replays. The notebook's own run stopped at epoch 224, so its best epoch was the 124th. Over the 30 replays of Finding 2, the best epoch was the 98th on average, and the weights kept were those of the 198th. The accuracy hardly notices (97.0% against 97.3% with the best weights), which is why I did not notice either. What changes is how sure the network is.
 
-![Bar chart of wrong diagnoses among 569 patients. Logistic regression: 12.5, of which 1.0 with more than 99% confidence. The 2020 network with its best weights: 15.0, of which 3.5. The 2020 network as trained in 2020: 15.5, of which 5.8.](images/confidence.png)
+![Bar chart of wrong diagnoses among 569 patients. Logistic regression: 12.5, of which 1.0 with more than 99% confidence. The 2020 network with its best weights: 15.7, of which 3.9. The 2020 network as trained in 2020: 15.9, of which 5.9.](images/confidence.png)
 
-- **The network as trained in 2020** is "sure" (above 99% or below 1%) about 90% of its answers. Of its 15.5 wrong diagnoses per round, it is sure about 5.8.
-- **With the best weights restored:** 3.5 of 15.0.
+- **The network as trained in 2020** is "sure" (above 99% or below 1%) about 90% of its answers. Of its 15.9 wrong diagnoses per round, it is sure about 5.9.
+- **With the best weights restored:** 3.9 of 15.7.
 - **The logistic regression** is sure about 73% of its answers, and about 1.0 of its 12.5 mistakes.
 
-This matters as soon as the threshold matters, and for a cancer test it does. The notebook noted that the data were "quite balanced", concluded that accuracy "can be a good measure", and used the default threshold of 50%. But a missed cancer and a false alarm do not cost the same.
+The threshold is the other thing the notebook did not look at. It noted that the data were "quite balanced", concluded that accuracy "can be a good measure", and used the default threshold of 50%. But a missed cancer and a false alarm do not cost the same.
 
-![Two curves of malignant tumours missed against benign tumours called malignant, for every threshold. At the 50% threshold both models miss about 4% of the cancers. To miss only 1%, the logistic regression flags 13% of the benign tumours and the 2020 network 45%.](images/thresholds.png)
+![Curves of malignant tumours missed against benign tumours called malignant, one for each of the ten repeats and each of two models. At the 50% threshold both models miss 4 to 5% of the cancers. To miss only 1%, the logistic regression flags 11% to 20% of the benign tumours and the 2020 network 25% to 64%.](images/thresholds.png)
+
+Suppose the test has to catch 99 cancers in 100, so that at most 2 of the 212 are missed. In each of the ten repeats I looked for the threshold that does it, and counted the benign tumours it flags.
 
 | | Logistic regression | The 2020 network |
 |:---|---:|---:|
-| At the threshold of 50%: cancers missed, of 212 | 8.5 | 9.4 |
-| At the threshold of 50%: false alarms, of 357 | 4.0 | 6.1 |
-| Threshold needed to catch 99 cancers in 100 | 0.06 | 0.0001 |
-| False alarms at that threshold, of 357 | 47 (13%) | 162 (45%) |
+| At the threshold of 50%: cancers missed, of 212 | 8.5 | 10.1 |
+| At the threshold of 50%: false alarms, of 357 | 4.0 | 5.8 |
+| To catch 99 cancers in 100: false alarms, median of the ten repeats | 43 (12%) | 178 (50%) |
+| The fewest and the most in a repeat | 39 and 72 | 88 and 229 |
+| The threshold it takes | 0.02 to 0.08 | below 0.001 |
 
-The network pushes its answers so far towards 0 and 1 that, to catch the last cancers, the threshold has to drop to one in ten thousand, and almost half of the benign tumours come with it.
+- **In every repeat the network needs more false alarms than the regression**, between 2.1 and 5.0 times as many.
+- **The spread is wide** because such a threshold is set by the two or three cancers that a model scores lowest.
+- **Restoring the best weights does not cure it:** 71 to 196 false alarms, still more than the regression in every repeat. So the hundred extra epochs are not the reason. The network places its hardest cancers below more of the benign tumours than the regression does.
 
 ## Finding 5: four cancers fool every model
 
-The eight serious models (everything in the table except the two baselines) make their mistakes on the same tumours.
+Eight models are compared here: all but the two baselines. They are of six kinds, since two are logistic regressions and two are the network. They agree on most tumours.
 
-![Scatter plot of all 569 tumours on the two main directions of variation of their 30 measurements. Benign and malignant tumours form two clouds that touch. The misdiagnosed tumours lie where the clouds meet, and four malignant ones lie inside the benign cloud.](images/hard-cases.png)
+![Scatter plot of all 569 tumours on the two main directions of variation of their 30 measurements. Benign and malignant tumours form two clouds that touch. Most misdiagnosed tumours lie where the clouds meet; the four cancers that all eight models miss lie on the benign side.](images/hard-cases.png)
 
-- **501 of the 569 tumours** are never diagnosed wrongly by any of the eight models, in any of the ten repeats.
-- **44** are usually wrong for at least one model; 25 of them are malignant.
-- **4** are usually wrong for all eight, and all four are cancers that every model calls benign.
+- **498 of the 569 tumours** are never diagnosed wrongly by any of the eight models, in any of the ten repeats.
+- **45** are wrong in most repeats for at least one model; 25 of them are malignant. Most of them trouble only some of the models: 13 are wrong for one model, 14 for two, 9 for three and 5 for four or five.
+- **4** are wrong for all eight, in every repeat. All four are cancers that every model calls benign.
 
-Those four do not look like cancers in this data. One of them sits at the median of the benign tumours on three of the strongest measurements, the worst perimeter, area and concave points (44th to 53rd percentile). The others lie between the 66th and the 95th percentile of the benign tumours, far below a typical malignant one.
+On the four measurements that separate the classes best (the worst perimeter, radius, area and concave points), those four look like benign tumours. One sits at the benign median, between the 44th and the 53rd percentile of the benign tumours. The other three lie between the 66th and the 96th. All four are in the lowest sixth of the malignant tumours.
 
-This is why every good model ends up between 96% and 98%. The ceiling is in the measurements, not in the model. Whatever marks these four as malignant is not among the thirty numbers.
+They do stand out elsewhere. One of them lies above 98% of the benign tumours on the standard errors of radius, area and perimeter, and a plane fitted to all 569 tumours puts all four on the right side. But no model finds them when they are held out.
 
-## Finding 6: the largest nuclei carry the diagnosis
+These four cost every model 4 mistakes per round, 0.7 of a percentage point. The rest of a model's mistakes are more its own: of the 11 tumours that the logistic regression usually gets wrong, 7 are usually right for at least one other model.
+
+## Finding 6: ten of the thirty features are enough
 
 The thirty features are ten measurements of the cell nuclei, each summarised three ways: the mean over the nuclei of the sample, its standard error, and the "worst" value, which is the mean of the three largest.
 
 ![Heat map of the AUC of each of the thirty features used alone, ten measurements by three summaries. The worst perimeter, radius, area and concave points reach 0.97 to 0.98. The standard errors of texture, smoothness and symmetry are near 0.5.](images/features.png)
 
-- **One number is nearly enough.** The worst perimeter alone separates the classes with an AUC of 0.975.
-- **The "worst" values do the work.** A logistic regression on those ten features scores 97.7%, against 97.8% for all thirty (second table of Finding 3). The ten means score 93.8%, and the ten standard errors 87.6%.
+- **The "worst" values do the work.** A logistic regression on those ten features scores 97.7%, against 97.8% for all thirty (second table of Finding 3). The ten means score 93.8%, and the ten standard errors 87.6%. For eight of the ten measurements, the "worst" value separates the classes better than the mean or the standard error.
+- **One number ranks well and decides poorly.** The worst perimeter alone has an AUC of 0.975. A classifier built on it alone scores 91.7% and misses 31 of the 212 cancers.
 - **Much is said three times.** Radius, perimeter and area measure the same thing: the mean radius and the mean perimeter correlate at 0.998. Of the 435 pairs of features, 21 correlate above 0.9.
 
-It makes sense that the largest nuclei decide. A sample is suspicious because of its most abnormal cells, not because of its average ones.
+One reading, which this data cannot test: a sample is suspicious because of its most abnormal cells, not because of its average ones.
 
-## Finding 7: 160 patients are enough
+## Finding 7: the simple model needs fewer patients
 
-![Line chart of accuracy against the number of patients used for training, from 20 to 455. The logistic regression rises from 92.8% to 97.7% at 160 patients and stays there. The 2020 network rises from 84.1% to 96.8%.](images/learning.png)
+![Line chart of accuracy against the number of patients used for training, from 20 to 455. The logistic regression rises from 92.8% to 97.7% at 160 patients and 97.9% at 455. The 2020 network rises from 84.3% to 97.1%.](images/learning.png)
 
-- **The logistic regression** reaches 97.7% with 160 patients, and 97.9% with 455. With only 20 patients it already scores 92.8%.
-- **The network** needs more data to say the same thing: 84.1% with 20 patients, 95.8% with 160, 96.8% with 455.
+Each point is the mean of 30 random draws of that many patients, tested on 114 others. The network keeps its best weights here. As in 2020, it sets a quarter of its patients aside to decide when to stop: of 20 patients, it learns from 15.
 
-More patients of the same kind would not help. The last two percent are the tumours of Finding 5, and they need another kind of information, not more of this one.
+- **The logistic regression** scores 92.8% with 20 patients and 97.7% with 160.
+- **The network** scores 84.3% with 20 patients, 95.8% with 160 and 97.1% with 455.
+- **With 160 patients, the regression is ahead of the network with 455.**
+
+The curve stops at 455 patients, where the regression is still gaining a little (97.7%, 97.8% and 97.9% with 160, 320 and 455). It does not say what more patients would bring.
 
 ## What I would tell myself in 2020
 
 1. **Check the label against something you know about the world.** Which class is larger? Do tumours with bigger nuclei come out as more malignant? Two minutes would have caught a column name that was wrong.
-2. **Read the documentation of the data.** The answer to "does this need a neural network?" was in the file header, written in 1995.
+2. **Read the documentation of the data.** The answer to "does this need a neural network?" was in its documentation, written in 1995.
 3. **Try the simplest model first**, and keep it as the bar that everything else has to clear.
 4. **Fix every seed, and then vary it on purpose.** One run is an anecdote. Thirty runs are a result.
-5. **Ask which mistake matters**, and choose the threshold for it. Accuracy at 50% answers a question nobody asked.
-6. **Look at the mistakes, not only at their number.** That four cancers fool every model says more about the problem than the second decimal of any score.
-7. **Know what a library does by default.** `EarlyStopping` without `restore_best_weights` does not return the best model.
+5. **Put an interval on a difference before calling it one.** Ahead in ten repeats out of ten sounded like a win, until I drew the patients again.
+6. **Ask which mistake matters**, and choose the threshold for it. Accuracy at 50% answers a question nobody asked.
+7. **Look at the mistakes, not only at their number.** That four cancers fool every model says more about the problem than the second decimal of any score.
+8. **Know what a library does by default.** `EarlyStopping` without `restore_best_weights` does not return the best model.
 
 ## The data
 
-Wisconsin Diagnostic Breast Cancer (WDBC): 569 breast masses sampled by fine-needle aspiration, 357 benign and 212 malignant. For each, the cell nuclei were measured on a digitised image. The data were created at the University of Wisconsin by William Wolberg, Nick Street and Olvi Mangasarian, and donated to the UCI Machine Learning Repository in November 1995.
+Wisconsin Diagnostic Breast Cancer (WDBC): 569 breast masses sampled by fine-needle aspiration, 357 benign and 212 malignant. For each, the cell nuclei were measured on a digitised image. The data were created at the University of Wisconsin by William Wolberg, Nick Street and Olvi Mangasarian. Their documentation is dated November 1995.
 
-- **In this repository:** [data/wdbc.data](data/wdbc.data) and [data/wdbc.names](data/wdbc.names), the two original files, unchanged.
-- **Licence:** CC BY 4.0.
-- **Citation:** Wolberg, Mangasarian, Street and Street (1993). *Breast Cancer Wisconsin (Diagnostic)*. UCI Machine Learning Repository. [doi:10.24432/C5DW2B](https://doi.org/10.24432/C5DW2B).
+- **In this repository:** [data/wdbc.data](data/wdbc.data) and [data/wdbc.names](data/wdbc.names), the two original files as the UCI Machine Learning Repository serves them, unchanged.
+- **Licence:** CC BY 4.0, as stated on the [page of the dataset at UCI](https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+diagnostic).
+- **Citation**, as that page asks for it: Wolberg, W., Mangasarian, O., Street, N., & Street, W. (1993). *Breast Cancer Wisconsin (Diagnostic)*. UCI Machine Learning Repository. [doi:10.24432/C5DW2B](https://doi.org/10.24432/C5DW2B).
 - **The course file** of 2020, in [legacy/2020](legacy/2020), holds the same numbers with a header and the misnamed label column.
+- **"Patients":** the file counts 569 samples, each with its own ID. It does not say that each is a different patient; I write "patients" for readability.
 
 ## Run it yourself
 
@@ -227,6 +249,8 @@ make ci            # lint, strict types, tests, and the check that README and re
 
 Or one experiment at a time: `uv run cancer-ann run labels`, `replay`, `lottery`, `compare`, `decisions`, `features` or `learning`.
 
+The comparison with Keras is separate, because TensorFlow is not a dependency of this project: `uv run checks/keras_replay.py` installs it for that one script and takes two minutes.
+
 ### Layout
 
 ```
@@ -240,9 +264,10 @@ src/cancer_ann/
   experiments.py         the seven experiments
   figures.py             every figure of this page
   report.py              the results tables of this page
+checks/keras_replay.py   the notebook's own Keras code, run 30 times, to check the replay
 results/                 every number, as JSON; every prediction and curve, as CSV
 images/                  the figures
-tests/                   42 tests
+tests/                   54 tests
 ```
 
 ## What changed in the code
@@ -252,23 +277,26 @@ tests/                   42 tests
 | One notebook, run top to bottom by hand | A package with a command line; each experiment is one command |
 | A course CSV with a misnamed label | The original file, where the diagnosis is a letter |
 | Keras, no version recorded | PyTorch and scikit-learn, every dependency locked |
-| One split, one run, no seed for the network | 30 starting weights, 200 splits, 100 cross-validation folds per model |
+| One split, one run, no seed for the network | 30 seeds, 200 splits, 100 cross-validation folds per model |
 | The network alone | Ten models on the same folds, from "always benign" upwards |
 | The weights of the last epoch | Both the last and the best, compared |
-| Accuracy at a threshold of 50% | Cancers missed and false alarms at every threshold, with intervals |
-| No tests | 42 tests, linting, strict typing, CI |
+| Accuracy at a threshold of 50% | Cancers missed and false alarms at every threshold, repeat by repeat |
+| No tests | 54 tests, linting, strict typing, CI |
 
 ## Limits
 
-- **One group, one decade.** 569 patients, collected by one group in the early 1990s and measured with one method. The numbers say what is possible on this data, not in a clinic today.
-- **The models are not tuned.** With tuning, single models might gain a few tenths of a percentage point. The order of the top four is within that margin.
-- **The thresholds are descriptive.** The threshold that catches 99 cancers in 100 was read off the same predictions it is reported for. On new patients it would catch slightly fewer.
-- **"Sure" is a choice.** Counting an answer above 99% or below 1% as sure is my definition. Other cut-offs give other counts, in the same order.
-- **The replay is not the original run.** The network of 2020 was not saved and had no seed, so its exact weights are gone. The replay uses the same split, recipe and data in PyTorch, and the result of 2020 lies in the middle of its range.
+- **One group, one method.** 569 samples from one group at one university, documented in 1995 and all measured the same way. The numbers say what is possible on this data, not in a clinic today.
+- **569 tumours cannot rank the best models.** The top four are within 0.6 points of each other, and for each of them the interval of the difference to the regression includes zero. Repeating the cross-validation does not add tumours.
+- **The models are not tuned.** With tuning, single models might move by a few tenths of a percentage point.
+- **The network learns from three quarters of each training set**, because its recipe needs the rest for early stopping. Refitted on everything it might gain a little. I kept the recipe of 2020.
+- **The thresholds are descriptive.** The threshold that catches 99 cancers in 100 is read off the same predictions it is reported for, and two or three tumours decide where it falls. On new patients it would probably catch fewer.
+- **"Sure" is a choice.** Counting an answer above 99% or below 1% as sure is my definition. With 90%, 95% or 99.9% the counts change and the order of the three models does not.
+- **The replay is not the original run.** The network of 2020 was not saved and had no seed, so its exact weights are gone. The replay uses the same split, recipe and data, in PyTorch. Finding 2 sets it next to Keras itself.
 - **None of this is a medical device**, and nothing here should be used to diagnose anyone.
 
 ## References
 
 - Street, Wolberg, Mangasarian. *Nuclear feature extraction for breast tumor diagnosis.* IS&T/SPIE International Symposium on Electronic Imaging: Science and Technology, volume 1905, pages 861-870, 1993.
 - Mangasarian, Street, Wolberg. *Breast cancer diagnosis and prognosis via linear programming.* Operations Research 43(4), pages 570-577, 1995.
+- Bennett, Mangasarian. *Robust linear programming discrimination of two linearly inseparable sets.* Optimization Methods and Software 1, pages 23-34, 1992.
 - Wolberg, Mangasarian, Street, Street. *Breast Cancer Wisconsin (Diagnostic).* UCI Machine Learning Repository, 1993. doi:10.24432/C5DW2B.

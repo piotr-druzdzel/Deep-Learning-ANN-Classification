@@ -121,12 +121,59 @@
       "higher_means_malignant": true
     }
   },
+  "measurements_where_the_worst_value_says_most": 8,
   "a_plane_separates_all_tumours": true,
   "pairs": 435,
   "pairs_correlated_above_0.9": 21,
   "radius_perimeter_correlation": 0.997855,
   "radius_area_correlation": 0.987357,
   "groups": {
+    "worst_perimeter": {
+      "features": 1,
+      "repeats": 10,
+      "accuracy": {
+        "mean": 0.917047,
+        "sd": 0.001112,
+        "min": 0.915641,
+        "max": 0.919156
+      },
+      "sensitivity": {
+        "mean": 0.853774,
+        "sd": 0.002224,
+        "min": 0.849057,
+        "max": 0.858491
+      },
+      "specificity": {
+        "mean": 0.954622,
+        "sd": 0.001181,
+        "min": 0.952381,
+        "max": 0.955182
+      },
+      "auc": {
+        "mean": 0.974828,
+        "sd": 0.000232,
+        "min": 0.974334,
+        "max": 0.975127
+      },
+      "brier": {
+        "mean": 0.057005,
+        "sd": 0.000222,
+        "min": 0.056729,
+        "max": 0.057356
+      },
+      "missed": {
+        "mean": 31.0,
+        "sd": 0.471405,
+        "min": 30.0,
+        "max": 32.0
+      },
+      "false_alarms": {
+        "mean": 16.2,
+        "sd": 0.421637,
+        "min": 16.0,
+        "max": 17.0
+      }
+    },
     "plane_1995": {
       "features": 3,
       "repeats": 10,

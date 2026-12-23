@@ -2,18 +2,18 @@
 every number of the README can be traced. All of them together take a few minutes on a laptop.
 
 1. ``labels``     which number meant malignant in the CSV of 2020
-2. ``replay``     the 2020 split and recipe again, with thirty different starting weights
+2. ``replay``     the 2020 split and recipe again, with thirty different training seeds
 3. ``lottery``    the same recipe on two hundred different splits of the patients
 4. ``compare``    ten models, from "always benign" to the network, on the same folds
 5. ``decisions``  thresholds, calibration and the tumours that every model gets wrong
 6. ``features``   what one feature can do, and which groups of features are needed
-7. ``learning``   how many patients it takes
+7. ``learning``   how accuracy grows with the number of patients
 """
 
 from __future__ import annotations
 
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
@@ -30,7 +30,7 @@ from cancer_ann.data import FEATURES, LEGACY_CSV, MEASUREMENTS, Tumours, check_l
 
 Log = Callable[[str], None]
 EXPERIMENTS = ("labels", "replay", "lottery", "compare", "decisions", "features", "learning")
-# The models that are serious contenders: everything but the two baselines.
+# The models whose mistakes are compared tumour by tumour: all but the two baselines.
 CONTENDERS = tuple(name for name in models.TITLES if name not in {"always_benign", "one_question"})
 # What the 2020 notebook printed for its test set of 114 patients, with the classes named as
 # the original file names them: 43 malignant (42 found, 1 missed), 71 benign (69 cleared).
@@ -71,6 +71,23 @@ def _spread(values: list[float]) -> dict[str, float]:
         "min": float(array.min()),
         "max": float(array.max()),
     }
+
+
+def _wrong_share(predictions: pd.DataFrame, names: Iterable[str]) -> pd.DataFrame:
+    """For every tumour (rows) and model (columns): the share of the repeats it is got wrong in."""
+    truth = predictions["truth"] == 1
+    return pd.DataFrame(
+        {
+            name: ((predictions[name] >= 0.5) != truth).groupby(predictions["sample"]).mean()
+            for name in names
+        }
+    )
+
+
+def _careful_threshold(truth: np.ndarray, probability: np.ndarray, miss: float = 0.01) -> float:
+    """The highest threshold that still catches 99 of 100 malignant tumours."""
+    ranked = np.sort(probability[truth])
+    return float(ranked[int(np.floor(miss * len(ranked)))])
 
 
 def split_2020(tumours: Tumours, seed: int = 42) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -142,7 +159,8 @@ def labels(tumours: Tumours, results: Path, log: Log = print) -> dict[str, Any]:
 
 
 def replay(tumours: Tumours, results: Path, log: Log = print, *, seeds: int = 30) -> dict[str, Any]:
-    """The 2020 split and recipe again: only the random starting weights differ between runs."""
+    """The 2020 split and recipe again. Only the seed of the training differs between the runs:
+    it sets the starting weights, the order of the batches and the dropout."""
     parts = split_2020(tumours)
     truth = tumours.y[parts[2]]
     runs: list[dict[str, Any]] = []
@@ -186,7 +204,7 @@ def replay(tumours: Tumours, results: Path, log: Log = print, *, seeds: int = 30
     write_result(results, "replay", payload)
     log(
         f"replay: accuracy {payload['accuracy']['min']:.3f} to {payload['accuracy']['max']:.3f} "
-        f"over {seeds} starting weights (mean {payload['accuracy']['mean']:.3f})"
+        f"over {seeds} training seeds (mean {payload['accuracy']['mean']:.3f})"
     )
     return payload
 
@@ -197,7 +215,10 @@ def replay(tumours: Tumours, results: Path, log: Log = print, *, seeds: int = 30
 def lottery(
     tumours: Tumours, results: Path, log: Log = print, *, splits: int = 200
 ) -> dict[str, Any]:
-    """The same recipe on many splits of the same patients, next to a logistic regression."""
+    """The same recipe on many splits of the same patients, next to a logistic regression.
+
+    Each split gets its own training seed, so both sources of chance vary together.
+    """
     x, y = tumours.x, tumours.y
     rows = []
     for seed in range(splits):
@@ -226,6 +247,7 @@ def lottery(
     folder.mkdir(parents=True, exist_ok=True)
     table.to_csv(folder / "lottery.csv", index=False, float_format="%.6f")
     difference = table["network_accuracy"] - table["logistic_accuracy"]
+    wrong = table["network_missed"] + table["network_false_alarms"]
     quantiles = table["network_accuracy"].quantile([0.025, 0.5, 0.975])
     payload: dict[str, Any] = {
         "splits": splits,
@@ -237,6 +259,11 @@ def lottery(
             "q975": float(quantiles.loc[0.975]),
         },
         "logistic_accuracy": _spread(table["logistic_accuracy"].tolist()),
+        "network_wrong": {
+            "min": int(wrong.min()),
+            "max": int(wrong.max()),
+            "counts": wrong.value_counts().sort_index().to_dict(),
+        },
         "network_missed": _spread(table["network_missed"].tolist()),
         "logistic_missed": _spread(table["logistic_missed"].tolist()),
         "network_better": int((difference > 0).sum()),
@@ -264,12 +291,20 @@ def compare(
     )
     folder = results / "predictions"
     folder.mkdir(parents=True, exist_ok=True)
-    predictions.to_csv(folder / "compare.csv", index=False, float_format="%.5f")
+    # Eight significant digits: the network gives scores as small as one in a billion, and
+    # where a threshold falls among them is one of the questions.
+    predictions.to_csv(folder / "compare.csv", index=False, float_format="%.8g")
     return summarise_compare(results, log)
 
 
-def summarise_compare(results: Path, log: Log = print) -> dict[str, Any]:
-    """The summary of the comparison, computed from its saved predictions."""
+def summarise_compare(results: Path, log: Log = print, *, draws: int = 10_000) -> dict[str, Any]:
+    """The summary of the comparison, computed from its saved predictions.
+
+    Every model is set against the logistic regression in three ways: repeat by repeat, tumour
+    by tumour, and with an interval for the difference in accuracy. The interval comes from
+    drawing the 569 tumours again with replacement, ``draws`` times. The tumours are drawn, not
+    the repeats, because the ten repeats are ten looks at the same 569 tumours.
+    """
     predictions = pd.read_csv(results / "predictions" / "compare.csv")
     summary = {name: evaluate.summarise(predictions, name) for name in models.TITLES}
     reference = "logistic"
@@ -282,12 +317,21 @@ def summarise_compare(results: Path, log: Log = print) -> dict[str, Any]:
         )
         for name in models.TITLES
     }
+    wrong = _wrong_share(predictions, models.TITLES)
+    drawn = np.random.default_rng(0).integers(0, len(wrong), size=(draws, len(wrong)))
     for name in models.TITLES:
         difference = accuracy[name] - accuracy[reference]
+        # Per tumour: how much more often the logistic regression gets it wrong than this model.
+        gain = (wrong[reference] - wrong[name]).to_numpy()
         summary[name]["against_logistic"] = {
             "mean_difference": float(difference.mean()),
+            "interval": [
+                float(edge) for edge in np.quantile(gain[drawn].mean(axis=1), [0.025, 0.975])
+            ],
             "repeats_better": int((difference > 0).sum()),
             "repeats_worse": int((difference < 0).sum()),
+            "tumours_better": int((gain > 0).sum()),
+            "tumours_worse": int((gain < 0).sum()),
         }
     payload = {
         "repeats": int(predictions["repeat"].nunique()),
@@ -310,9 +354,10 @@ def decisions(tumours: Tumours, results: Path, log: Log = print) -> dict[str, An
     truth = predictions["truth"].to_numpy().astype(bool)
     repeats = predictions["repeat"].nunique()
     malignant, benign = int(tumours.malignant.sum()), int((~tumours.malignant).sum())
+    scored = ("logistic", "network_2020", "network_best")
 
     thresholds: dict[str, Any] = {}
-    for name in ("logistic", "network_2020", "network_best"):
+    for name in scored:
         probability = predictions[name].to_numpy()
 
         def at(cut: float, probability: np.ndarray = probability) -> dict[str, float]:
@@ -323,23 +368,59 @@ def decisions(tumours: Tumours, results: Path, log: Log = print) -> dict[str, An
                 "false_alarms": float((~truth & (probability >= cut)).sum() / repeats),
             }
 
-        # The highest threshold that still catches 99 of 100 malignant tumours.
-        ranked = np.sort(probability[truth])
-        careful = float(ranked[int(np.floor(0.01 * len(ranked)))])
+        # The threshold that catches 99 cancers in 100 is set by the two or three cancers that
+        # a model scores lowest, so it is found in each repeat separately, and the spread shown.
+        by_repeat = []
+        for repeat in range(repeats):
+            rows = predictions[predictions["repeat"] == repeat]
+            is_malignant = rows["truth"].to_numpy().astype(bool)
+            score = rows[name].to_numpy()
+            cut = _careful_threshold(is_malignant, score)
+            by_repeat.append(
+                {
+                    "repeat": repeat,
+                    "threshold": cut,
+                    "missed": int((is_malignant & (score < cut)).sum()),
+                    "false_alarms": int((~is_malignant & (score >= cut)).sum()),
+                }
+            )
+        alarms = np.array([entry["false_alarms"] for entry in by_repeat])
         cuts = np.unique(np.quantile(probability, np.linspace(0, 1, 201)))
         points = [at(cut) for cut in cuts]
         thresholds[name] = {
             "at_half": at(0.5),
-            "careful": at(careful),
+            "careful": {
+                "false_alarms": {
+                    "median": float(np.median(alarms)),
+                    "min": int(alarms.min()),
+                    "max": int(alarms.max()),
+                },
+                "highest_threshold": max(entry["threshold"] for entry in by_repeat),
+                "by_repeat": by_repeat,
+            },
+            # The same threshold for all ten repeats at once: one number, for comparison.
+            "careful_pooled": at(_careful_threshold(truth, probability)),
             "curve": {
                 key: [point[key] for point in points]
                 for key in ("threshold", "missed", "false_alarms")
             },
         }
+    for name in ("network_2020", "network_best"):
+        pairs = zip(
+            thresholds[name]["careful"]["by_repeat"],
+            thresholds["logistic"]["careful"]["by_repeat"],
+            strict=True,
+        )
+        ratios = [mine["false_alarms"] / theirs["false_alarms"] for mine, theirs in pairs]
+        thresholds[name]["careful"]["against_logistic"] = {
+            "repeats_with_more_false_alarms": int(sum(ratio > 1 for ratio in ratios)),
+            "lowest_ratio": float(min(ratios)),
+            "highest_ratio": float(max(ratios)),
+        }
 
     calibration: dict[str, Any] = {}
     edges = np.linspace(0, 1, 11)
-    for name in ("logistic", "network_2020", "network_best"):
+    for name in scored:
         probability = predictions[name].to_numpy()
         wrong = (probability >= 0.5) != truth
         sure = (probability >= 0.99) | (probability <= 0.01)
@@ -349,6 +430,13 @@ def decisions(tumours: Tumours, results: Path, log: Log = print) -> dict[str, An
             "sure_share": float(sure.mean()),
             "wrong_per_repeat": float(wrong.sum() / repeats),
             "wrong_and_sure_per_repeat": float((wrong & sure).sum() / repeats),
+            # The same count with other definitions of "sure", to see what hangs on the choice.
+            "wrong_and_sure_per_repeat_at": {
+                str(level): float(
+                    (wrong & ((probability >= level) | (probability <= 1 - level))).sum() / repeats
+                )
+                for level in (0.9, 0.95, 0.999)
+            },
             "bins": [
                 {
                     "from": float(edges[index]),
@@ -366,18 +454,54 @@ def decisions(tumours: Tumours, results: Path, log: Log = print) -> dict[str, An
         }
 
     # How often each tumour is got wrong, model by model: the share of the repeats.
-    wrong_share = pd.DataFrame(
-        {
-            name: ((predictions[name] >= 0.5) != (predictions["truth"] == 1))
-            .groupby(predictions["sample"])
-            .mean()
-            for name in CONTENDERS
-        }
-    )
-    usually_wrong = wrong_share > 0.5
+    wrong_share = _wrong_share(predictions, CONTENDERS)
+    failing = (wrong_share > 0.5).sum(axis=1)
+    hard = failing[failing > 0].sort_values(ascending=False, kind="stable")
+    for_all = failing.index[failing == len(CONTENDERS)]
+    # The usual mistakes of the logistic regression, and those that some other model avoids.
+    own = wrong_share["logistic"] > 0.5
+    rivals = [name for name in CONTENDERS if name != "logistic"]
+    avoided = own & (wrong_share[rivals].min(axis=1) < 0.5)
     benign_features = tumours.features[~tumours.malignant]
-    failing = usually_wrong.sum(axis=1)
-    hard = failing[failing > 0].sort_values(ascending=False)
+    malignant_features = tumours.features[tumours.malignant]
+    # The four features that separate the classes best when used alone, and the features on
+    # which a higher value goes with malignancy, to rank a tumour on all of them.
+    alone = {name: float(roc_auc_score(tumours.y, tumours.features[name])) for name in FEATURES}
+    strongest = sorted(FEATURES, key=lambda name: -max(alone[name], 1 - alone[name]))[:4]
+    rising = [name for name in FEATURES if alone[name] > 0.5]
+
+    def percentile(among: pd.DataFrame, sample: int, name: str) -> float:
+        """The share of the tumours in ``among`` that lie below this one on a feature."""
+        return float((among[name] < tumours.features[name].iloc[sample]).mean() * 100)
+
+    def describe(sample: int, count: int) -> dict[str, Any]:
+        entry: dict[str, Any] = {
+            "sample": sample,
+            "id": int(tumours.ids[sample]),
+            "malignant": bool(tumours.malignant[sample]),
+            "models_usually_wrong": count,
+            # Where it would rank among the benign tumours (50 is the benign median), and among
+            # the malignant ones, on the four features that separate the classes best.
+            "percentile_among_benign": {
+                name: percentile(benign_features, sample, name) for name in strongest
+            },
+            "percentile_among_malignant": {
+                name: percentile(malignant_features, sample, name) for name in strongest
+            },
+        }
+        if count == len(CONTENDERS):
+            ranks = {name: percentile(benign_features, sample, name) for name in rising}
+            top = sorted(ranks, key=lambda name: -ranks[name])[:3]
+            entry["wrong_in_share_of_all_predictions"] = float(
+                wrong_share.loc[sample].to_numpy().mean()
+            )
+            # Out of all thirty features: where it looks least like a benign tumour.
+            entry["highest_percentiles_among_benign"] = {name: ranks[name] for name in top}
+            entry["features_above_nine_in_ten_benign"] = int(
+                sum(rank > 90 for rank in ranks.values())
+            )
+        return entry
+
     payload: dict[str, Any] = {
         "repeats": repeats,
         "malignant": malignant,
@@ -386,26 +510,26 @@ def decisions(tumours: Tumours, results: Path, log: Log = print) -> dict[str, An
         "calibration": calibration,
         "hard": {
             "contenders": len(CONTENDERS),
+            "strongest_features": strongest,
+            "features_where_higher_means_malignant": len(rising),
             "wrong_for_at_least_one": int((failing > 0).sum()),
+            "malignant_among_them": int(tumours.malignant[hard.index.to_numpy()].sum()),
             "wrong_for_most": int((failing > len(CONTENDERS) / 2).sum()),
-            "wrong_for_all": int((failing == len(CONTENDERS)).sum()),
+            "wrong_for_all": len(for_all),
+            "malignant_among_wrong_for_all": int(tumours.malignant[for_all.to_numpy()].sum()),
             "never_wrong_for_any": int((wrong_share.max(axis=1) == 0).sum()),
-            "wrong_per_model": {name: int(usually_wrong[name].sum()) for name in CONTENDERS},
+            "by_number_of_models": {
+                str(count): int((failing == count).sum()) for count in range(1, len(CONTENDERS) + 1)
+            },
+            "wrong_per_model": {name: int((wrong_share[name] > 0.5).sum()) for name in CONTENDERS},
+            "wrong_for_the_regression_and_usually_right_for_another_model": int(avoided.sum()),
+            # Per repeat: the mistakes each model makes, and those on the tumours wrong for all.
+            "mistakes_per_repeat": {name: float(wrong_share[name].sum()) for name in CONTENDERS},
+            "mistakes_per_repeat_on_those_wrong_for_all": {
+                name: float(wrong_share.loc[for_all, name].sum()) for name in CONTENDERS
+            },
             "tumours": [
-                {
-                    "sample": sample,
-                    "id": int(tumours.ids[sample]),
-                    "malignant": bool(tumours.malignant[sample]),
-                    "models_usually_wrong": int(count),
-                    # Where it would rank among the benign tumours: 50 is the benign median.
-                    "percentile_among_benign": {
-                        name: float(
-                            (benign_features[name] < tumours.features[name].iloc[sample]).mean()
-                            * 100
-                        )
-                        for name in ("worst perimeter", "worst area", "worst concave points")
-                    },
-                }
+                describe(sample, count)
                 for sample, count in zip(
                     hard.index.astype(int).tolist(), hard.tolist(), strict=True
                 )
@@ -435,6 +559,7 @@ def features(
     correlation = tumours.features.corr().to_numpy()
     upper = np.triu_indices(len(FEATURES), k=1)
     groups = {
+        "worst_perimeter": ("worst perimeter",),
         "plane_1995": models.PLANE_1995,
         "mean": tuple(f"mean {name}" for name in MEASUREMENTS),
         "error": tuple(f"{name} error" for name in MEASUREMENTS),
@@ -452,8 +577,15 @@ def features(
     unrestrained = make_pipeline(StandardScaler(), LogisticRegression(alpha=1e-8, max_iter=200_000))
     wrong_on_its_own_data = int((unrestrained.fit(x, y).predict(x) != y).sum())
     predictions = evaluate.out_of_fold(contenders, x, y, repeats=repeats, folds=folds, seed=0)
+    # For how many of the ten measurements the "worst" value says more than the mean and the error.
+    worst_says_most = sum(
+        alone[f"worst {name}"]["auc"]
+        > max(alone[f"mean {name}"]["auc"], alone[f"{name} error"]["auc"])
+        for name in MEASUREMENTS
+    )
     payload = {
         "alone": alone,
+        "measurements_where_the_worst_value_says_most": int(worst_says_most),
         "a_plane_separates_all_tumours": wrong_on_its_own_data == 0,
         "pairs": len(upper[0]),
         "pairs_correlated_above_0.9": int((np.abs(correlation[upper]) > 0.9).sum()),

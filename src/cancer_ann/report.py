@@ -16,15 +16,18 @@ START = "<!-- results:start -->"
 END = "<!-- results:end -->"
 GROUPS = {
     "all": "All thirty features",
-    "worst": 'The ten "worst" features (largest nuclei)',
-    "plane_1995": "The three features of the 1995 plane",
+    "worst": 'The ten "worst" values',
+    "plane_1995": "The three features chosen in 1995",
     "mean": "The ten means",
     "size": "Size only: radius, perimeter, area (mean and worst)",
     "error": "The ten standard errors",
+    "worst_perimeter": "One feature: the worst perimeter",
 }
 
 
-def _row(title: str, block: dict[str, Any], *, extra: str | None = None) -> str:
+def _row(
+    title: str, block: dict[str, Any], *, extra: str | None = None, last: str | None = None
+) -> str:
     cells = [
         title,
         *([extra] if extra is not None else []),
@@ -32,8 +35,22 @@ def _row(title: str, block: dict[str, Any], *, extra: str | None = None) -> str:
         f"{block['missed']['mean']:.1f}",
         f"{block['false_alarms']['mean']:.1f}",
         f"{block['auc']['mean']:.3f}",
+        *([last] if last is not None else []),
     ]
     return "| " + " | ".join(cells) + " |"
+
+
+def _signed(points: float) -> str:
+    """A difference in percentage points: a real minus sign, and no sign on a zero."""
+    text = f"{points:+.1f}"
+    return "0.0" if text in {"+0.0", "-0.0"} else text.replace("-", "\u2212")
+
+
+def _against(block: dict[str, Any]) -> str:
+    """The difference in accuracy to the logistic regression, with its interval."""
+    against = block["against_logistic"]
+    low, high = (edge * 100 for edge in against["interval"])
+    return f"{_signed(against['mean_difference'] * 100)} ({_signed(low)} to {_signed(high)})"
 
 
 def models_table(results: Path) -> str:
@@ -41,12 +58,13 @@ def models_table(results: Path) -> str:
     summary = read_result(results, "compare")["models"]
     names = sorted(TITLES, key=lambda name: -summary[name]["accuracy"]["mean"])
     lines = [
-        "| Model | Accuracy | Cancers missed, of 212 | False alarms, of 357 | AUC |",
-        "|:---|---:|---:|---:|---:|",
+        "| Model | Accuracy | Cancers missed, of 212 | False alarms, of 357 | AUC | Against the regression |",
+        "|:---|---:|---:|---:|---:|---:|",
     ]
     for name in names:
         title = f"**{TITLES[name]}**" if name.startswith("network") else TITLES[name]
-        lines.append(_row(title, summary[name]))
+        last = "" if name == "logistic" else _against(summary[name])
+        lines.append(_row(title, summary[name], last=last))
     return "\n".join(lines)
 
 
@@ -67,7 +85,9 @@ def features_table(results: Path) -> str:
 def block(results: Path) -> str:
     return (
         "Ten models, each trained and tested 100 times on the same folds "
-        "(ten-fold cross-validation, repeated ten times). Means over the ten repeats.\n\n"
+        "(ten-fold cross-validation, repeated ten times). Means over the ten repeats. "
+        "The last column is the difference in accuracy to the logistic regression, in percentage "
+        "points, with the interval that 95% of ten thousand redraws of the 569 tumours fall in.\n\n"
         f"{models_table(results)}\n\n"
         "The same test for a logistic regression that is given only some of the features:\n\n"
         f"{features_table(results)}"

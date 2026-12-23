@@ -2,8 +2,12 @@ from __future__ import annotations
 
 import numpy as np
 from sklearn.base import clone
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
 
 from cancer_ann import data, models
+from cancer_ann.network import NetworkClassifier
 
 
 def test_every_model_has_a_title_and_can_be_cloned() -> None:
@@ -23,6 +27,32 @@ def test_the_plane_of_1995_sees_three_features_only(tumours: data.Tumours) -> No
 
     assert np.allclose(plane.predict_proba(x), plane.predict_proba(scrambled))
     assert models.Columns(models.PLANE_1995).fit(x).transform(x).shape == (569, 3)
+
+
+def test_the_support_vector_machine_is_scored_by_its_own_decisions(tumours: data.Tumours) -> None:
+    x, y = tumours.x, tumours.y
+    ours = models.zoo()["svm"].fit(x[:400], y[:400])
+    plain = make_pipeline(StandardScaler(), SVC()).fit(x[:400], y[:400])
+
+    score = ours.predict_proba(x[400:])[:, 1]
+
+    assert ((score >= 0.5).astype(int) == plain.predict(x[400:])).all()
+    assert ((score > 0) & (score < 1)).all()
+    # The order of the patients is the order of their margins.
+    assert (np.argsort(score) == np.argsort(plain.decision_function(x[400:]))).all()
+
+
+def test_nothing_is_tuned() -> None:
+    zoo = models.zoo()
+
+    assert zoo["forest"].n_estimators == 100  # the default of scikit-learn
+    assert zoo["logistic"][-1].alpha == 1.0
+    assert zoo["svm"][-1].C == 1.0
+    assert zoo["neighbours"][-1].n_neighbors == 5
+    for name, restore_best in (("network_2020", False), ("network_best", True)):
+        assert isinstance(zoo[name], NetworkClassifier)
+        assert zoo[name].recipe.hidden == (30, 20, 10)
+        assert zoo[name].recipe.restore_best is restore_best
 
 
 def test_always_benign_misses_every_cancer(tumours: data.Tumours) -> None:

@@ -49,8 +49,14 @@
       },
       "against_logistic": {
         "mean_difference": -0.350615,
+        "interval": [
+          -0.391037,
+          -0.310189
+        ],
         "repeats_better": 0,
-        "repeats_worse": 10
+        "repeats_worse": 10,
+        "tumours_better": 5,
+        "tumours_worse": 206
       }
     },
     "one_question": {
@@ -99,8 +105,14 @@
       },
       "against_logistic": {
         "mean_difference": -0.088928,
+        "interval": [
+          -0.109842,
+          -0.068366
+        ],
         "repeats_better": 0,
-        "repeats_worse": 10
+        "repeats_worse": 10,
+        "tumours_better": 7,
+        "tumours_worse": 104
       }
     },
     "plane_1995": {
@@ -149,8 +161,14 @@
       },
       "against_logistic": {
         "mean_difference": -0.013357,
+        "interval": [
+          -0.027065,
+          -0.000347
+        ],
         "repeats_better": 0,
-        "repeats_worse": 10
+        "repeats_worse": 10,
+        "tumours_better": 8,
+        "tumours_worse": 16
       }
     },
     "logistic": {
@@ -174,10 +192,10 @@
         "max": 0.991597
       },
       "auc": {
-        "mean": 0.994651,
-        "sd": 0.000966,
-        "min": 0.992436,
-        "max": 0.995792
+        "mean": 0.994653,
+        "sd": 0.000964,
+        "min": 0.992442,
+        "max": 0.995785
       },
       "brier": {
         "mean": 0.019754,
@@ -199,8 +217,14 @@
       },
       "against_logistic": {
         "mean_difference": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ],
         "repeats_better": 0,
-        "repeats_worse": 0
+        "repeats_worse": 0,
+        "tumours_better": 0,
+        "tumours_worse": 0
       }
     },
     "neighbours": {
@@ -249,108 +273,126 @@
       },
       "against_logistic": {
         "mean_difference": -0.011072,
+        "interval": [
+          -0.024253,
+          0.001757
+        ],
         "repeats_better": 0,
-        "repeats_worse": 10
+        "repeats_worse": 10,
+        "tumours_better": 8,
+        "tumours_worse": 20
       }
     },
     "svm": {
       "repeats": 10,
       "accuracy": {
-        "mean": 0.974341,
-        "sd": 0.002063,
-        "min": 0.970123,
-        "max": 0.977153
+        "mean": 0.976274,
+        "sd": 0.002652,
+        "min": 0.97188,
+        "max": 0.980668
       },
       "sensitivity": {
-        "mean": 0.963679,
-        "sd": 0.004997,
-        "min": 0.95283,
+        "mean": 0.958019,
+        "sd": 0.005647,
+        "min": 0.948113,
         "max": 0.966981
       },
       "specificity": {
-        "mean": 0.980672,
-        "sd": 0.003604,
-        "min": 0.977591,
-        "max": 0.985994
+        "mean": 0.987115,
+        "sd": 0.002362,
+        "min": 0.983193,
+        "max": 0.991597
       },
       "auc": {
-        "mean": 0.995006,
-        "sd": 0.000692,
-        "min": 0.993618,
-        "max": 0.995686
+        "mean": 0.99537,
+        "sd": 0.000539,
+        "min": 0.99416,
+        "max": 0.995878
       },
       "brier": {
-        "mean": 0.019969,
-        "sd": 0.000715,
-        "min": 0.01909,
-        "max": 0.021263
+        "mean": 0.053957,
+        "sd": 0.000347,
+        "min": 0.053563,
+        "max": 0.054825
       },
       "missed": {
-        "mean": 7.7,
-        "sd": 1.05935,
+        "mean": 8.9,
+        "sd": 1.197219,
         "min": 7.0,
-        "max": 10.0
+        "max": 11.0
       },
       "false_alarms": {
-        "mean": 6.9,
-        "sd": 1.286684,
-        "min": 5.0,
-        "max": 8.0
+        "mean": 4.6,
+        "sd": 0.843274,
+        "min": 3.0,
+        "max": 6.0
       },
       "against_logistic": {
-        "mean_difference": -0.003691,
-        "repeats_better": 0,
-        "repeats_worse": 10
+        "mean_difference": -0.001757,
+        "interval": [
+          -0.011248,
+          0.007381
+        ],
+        "repeats_better": 2,
+        "repeats_worse": 6,
+        "tumours_better": 8,
+        "tumours_worse": 12
       }
     },
     "forest": {
       "repeats": 10,
       "accuracy": {
-        "mean": 0.962214,
-        "sd": 0.003016,
-        "min": 0.959578,
-        "max": 0.968366
+        "mean": 0.961511,
+        "sd": 0.003149,
+        "min": 0.956063,
+        "max": 0.966608
       },
       "sensitivity": {
-        "mean": 0.940094,
-        "sd": 0.005904,
+        "mean": 0.939623,
+        "sd": 0.004872,
         "min": 0.933962,
         "max": 0.948113
       },
       "specificity": {
-        "mean": 0.97535,
-        "sd": 0.00318,
+        "mean": 0.97451,
+        "sd": 0.003838,
         "min": 0.969188,
         "max": 0.980392
       },
       "auc": {
-        "mean": 0.989886,
-        "sd": 0.000779,
-        "min": 0.988776,
-        "max": 0.991128
+        "mean": 0.989681,
+        "sd": 0.000607,
+        "min": 0.988842,
+        "max": 0.990711
       },
       "brier": {
-        "mean": 0.030716,
-        "sd": 0.000716,
-        "min": 0.029932,
-        "max": 0.032028
+        "mean": 0.031304,
+        "sd": 0.000707,
+        "min": 0.030284,
+        "max": 0.03258
       },
       "missed": {
-        "mean": 12.7,
-        "sd": 1.251666,
+        "mean": 12.8,
+        "sd": 1.032796,
         "min": 11.0,
         "max": 14.0
       },
       "false_alarms": {
-        "mean": 8.8,
-        "sd": 1.135292,
+        "mean": 9.1,
+        "sd": 1.37032,
         "min": 7.0,
         "max": 11.0
       },
       "against_logistic": {
-        "mean_difference": -0.015817,
+        "mean_difference": -0.01652,
+        "interval": [
+          -0.031283,
+          -0.002109
+        ],
         "repeats_better": 0,
-        "repeats_worse": 10
+        "repeats_worse": 10,
+        "tumours_better": 11,
+        "tumours_worse": 25
       }
     },
     "boosting": {
@@ -374,10 +416,10 @@
         "max": 0.988796
       },
       "auc": {
-        "mean": 0.99247,
-        "sd": 0.001726,
-        "min": 0.988181,
-        "max": 0.994048
+        "mean": 0.992492,
+        "sd": 0.001661,
+        "min": 0.988412,
+        "max": 0.994041
       },
       "brier": {
         "mean": 0.026149,
@@ -399,108 +441,126 @@
       },
       "against_logistic": {
         "mean_difference": -0.011248,
+        "interval": [
+          -0.024077,
+          0.001054
+        ],
         "repeats_better": 0,
-        "repeats_worse": 10
+        "repeats_worse": 10,
+        "tumours_better": 11,
+        "tumours_worse": 24
       }
     },
     "network_2020": {
       "repeats": 10,
       "accuracy": {
-        "mean": 0.972759,
-        "sd": 0.003016,
-        "min": 0.968366,
+        "mean": 0.972056,
+        "sd": 0.004097,
+        "min": 0.964851,
         "max": 0.977153
       },
       "sensitivity": {
-        "mean": 0.95566,
-        "sd": 0.006367,
-        "min": 0.943396,
-        "max": 0.966981
+        "mean": 0.952358,
+        "sd": 0.006836,
+        "min": 0.938679,
+        "max": 0.962264
       },
       "specificity": {
-        "mean": 0.982913,
-        "sd": 0.004843,
+        "mean": 0.983754,
+        "sd": 0.004134,
         "min": 0.97479,
-        "max": 0.991597
+        "max": 0.988796
       },
       "auc": {
-        "mean": 0.987817,
-        "sd": 0.002025,
-        "min": 0.983722,
-        "max": 0.990962
+        "mean": 0.987121,
+        "sd": 0.002009,
+        "min": 0.985241,
+        "max": 0.990672
       },
       "brier": {
-        "mean": 0.022362,
-        "sd": 0.00185,
-        "min": 0.0195,
-        "max": 0.025281
+        "mean": 0.023309,
+        "sd": 0.002667,
+        "min": 0.020182,
+        "max": 0.028067
       },
       "missed": {
-        "mean": 9.4,
-        "sd": 1.349897,
-        "min": 7.0,
-        "max": 12.0
+        "mean": 10.1,
+        "sd": 1.449138,
+        "min": 8.0,
+        "max": 13.0
       },
       "false_alarms": {
-        "mean": 6.1,
-        "sd": 1.72884,
-        "min": 3.0,
+        "mean": 5.8,
+        "sd": 1.47573,
+        "min": 4.0,
         "max": 9.0
       },
       "against_logistic": {
-        "mean_difference": -0.005272,
-        "repeats_better": 1,
-        "repeats_worse": 9
+        "mean_difference": -0.005975,
+        "interval": [
+          -0.014236,
+          0.002109
+        ],
+        "repeats_better": 0,
+        "repeats_worse": 10,
+        "tumours_better": 9,
+        "tumours_worse": 26
       }
     },
     "network_best": {
       "repeats": 10,
       "accuracy": {
-        "mean": 0.973638,
-        "sd": 0.003886,
-        "min": 0.966608,
-        "max": 0.980668
+        "mean": 0.972408,
+        "sd": 0.004147,
+        "min": 0.964851,
+        "max": 0.977153
       },
       "sensitivity": {
-        "mean": 0.958491,
-        "sd": 0.003721,
+        "mean": 0.957547,
+        "sd": 0.004972,
         "min": 0.95283,
         "max": 0.966981
       },
       "specificity": {
-        "mean": 0.982633,
-        "sd": 0.004339,
-        "min": 0.97479,
-        "max": 0.988796
+        "mean": 0.981232,
+        "sd": 0.00495,
+        "min": 0.971989,
+        "max": 0.985994
       },
       "auc": {
-        "mean": 0.98861,
-        "sd": 0.001772,
-        "min": 0.986074,
-        "max": 0.991597
+        "mean": 0.988396,
+        "sd": 0.001351,
+        "min": 0.986615,
+        "max": 0.990421
       },
       "brier": {
-        "mean": 0.021257,
-        "sd": 0.002104,
-        "min": 0.017702,
-        "max": 0.025663
+        "mean": 0.022107,
+        "sd": 0.002392,
+        "min": 0.019025,
+        "max": 0.026834
       },
       "missed": {
-        "mean": 8.8,
-        "sd": 0.788811,
+        "mean": 9.0,
+        "sd": 1.054093,
         "min": 7.0,
         "max": 10.0
       },
       "false_alarms": {
-        "mean": 6.2,
-        "sd": 1.549193,
-        "min": 4.0,
-        "max": 9.0
+        "mean": 6.7,
+        "sd": 1.766981,
+        "min": 5.0,
+        "max": 10.0
       },
       "against_logistic": {
-        "mean_difference": -0.004394,
+        "mean_difference": -0.005624,
+        "interval": [
+          -0.01406,
+          0.002289
+        ],
         "repeats_better": 0,
-        "repeats_worse": 9
+        "repeats_worse": 10,
+        "tumours_better": 7,
+        "tumours_worse": 22
       }
     }
   }

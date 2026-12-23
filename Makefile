@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup experiments figures report all test lint format typecheck ci
+.PHONY: help setup experiments figures report all keras-check test lint format typecheck ci
 
 help: ## Show this list
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -17,6 +17,9 @@ report: ## Write the numbers of results/ into the README
 	uv run cancer-ann report
 
 all: experiments figures report ## Everything, from the data file to the README
+
+keras-check: ## Run the notebook's own Keras code 30 times (installs TensorFlow for this alone)
+	uv run checks/keras_replay.py
 
 test: ## Run the tests
 	uv run pytest

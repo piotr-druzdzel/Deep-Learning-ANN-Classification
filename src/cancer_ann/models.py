@@ -1,4 +1,8 @@
-"""The contenders: from "always benign" to the neural network, all with default settings."""
+"""The contenders, from "always benign" to the neural network.
+
+Nothing is tuned. The scikit-learn models run with their default settings (the logistic
+regression only gets more iterations, so that it converges), and the network is the 2020 recipe.
+"""
 
 from __future__ import annotations
 
@@ -7,13 +11,12 @@ from typing import Any, Self
 
 import numpy as np
 from sklearn.base import BaseEstimator, TransformerMixin
-from sklearn.calibration import CalibratedClassifierCV
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import MinMaxScaler, StandardScaler
+from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 from sklearn.tree import DecisionTreeClassifier
 
@@ -26,7 +29,7 @@ PLANE_1995 = ("mean texture", "worst area", "worst smoothness")
 TITLES = {
     "always_benign": 'Always answer "benign"',
     "one_question": "One question about one feature",
-    "plane_1995": "A plane through three features (1995)",
+    "plane_1995": "Logistic regression on the three features of 1995",
     "logistic": "Logistic regression",
     "neighbours": "Nearest neighbours",
     "svm": "Support-vector machine",
@@ -58,23 +61,34 @@ def logistic(*names: str) -> Any:
     return make_pipeline(Columns(names), *steps) if names else make_pipeline(*steps)
 
 
+class MarginSVC(SVC):  # type: ignore[misc]
+    """A support-vector machine that can be scored like the other models.
+
+    It has no probabilities of its own. Its margin is squashed into 0..1, so that 0.5 is its own
+    decision boundary and the ranking of the patients is its own. The number is a score, not a
+    calibrated probability.
+    """
+
+    def predict_proba(self, X: np.ndarray) -> np.ndarray:
+        positive = 1 / (1 + np.exp(-self.decision_function(X)))
+        return np.column_stack([1 - positive, positive])
+
+
 def network(seed: int = 0, *, restore_best: bool = False) -> Any:
-    """The 2020 network behind the scaling the notebook used."""
-    recipe = replace(RECIPE_2020, restore_best=restore_best)
-    return make_pipeline(MinMaxScaler(), NetworkClassifier(recipe, seed=seed))
+    """The 2020 network, with its own scaling and its own early-stopping rows."""
+    return NetworkClassifier(replace(RECIPE_2020, restore_best=restore_best), seed=seed)
 
 
 def zoo(seed: int = 0) -> dict[str, Any]:
-    """Every model of the comparison, untrained. Nothing is tuned: these are the defaults."""
+    """Every model of the comparison, untrained and untuned."""
     return {
         "always_benign": DummyClassifier(strategy="constant", constant=0),
         "one_question": DecisionTreeClassifier(max_depth=1, random_state=seed),
         "plane_1995": logistic(*PLANE_1995),
         "logistic": logistic(),
         "neighbours": make_pipeline(StandardScaler(), KNeighborsClassifier()),
-        # An SVM gives no probabilities by itself; they are fitted on held-out folds.
-        "svm": make_pipeline(StandardScaler(), CalibratedClassifierCV(SVC(), ensemble=False)),
-        "forest": RandomForestClassifier(n_estimators=300, random_state=seed),
+        "svm": make_pipeline(StandardScaler(), MarginSVC()),
+        "forest": RandomForestClassifier(random_state=seed),
         "boosting": HistGradientBoostingClassifier(random_state=seed),
         "network_2020": network(seed),
         "network_best": network(seed, restore_best=True),

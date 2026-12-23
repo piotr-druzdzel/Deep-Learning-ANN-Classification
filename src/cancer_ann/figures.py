@@ -18,6 +18,7 @@ from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
 from matplotlib.patches import Rectangle
 from sklearn.decomposition import PCA
+from sklearn.metrics import roc_curve
 from sklearn.preprocessing import StandardScaler
 
 from cancer_ann.data import LEGACY_CSV, LEGACY_LABEL, MEASUREMENTS, Tumours
@@ -93,7 +94,7 @@ def models(results: Path, out: Path) -> Path:
     names.sort(key=lambda name: summary[name]["accuracy"]["mean"])
     colours = {"logistic": SIMPLE, "network_2020": NETWORK, "network_best": NETWORK}
     figure, axis = plt.subplots(figsize=(9.2, 4.9))
-    figure.subplots_adjust(left=0.37, right=0.95, top=0.8, bottom=0.12)
+    figure.subplots_adjust(left=0.4, right=0.95, top=0.8, bottom=0.12)
     for position, name in enumerate(names):
         accuracy = summary[name]["accuracy"]
         colour = colours.get(name, GREY)
@@ -112,7 +113,8 @@ def models(results: Path, out: Path) -> Path:
             va="center",
             fontweight="bold",
         )
-    axis.set_yticks(range(len(names)), [TITLES[name] for name in names])
+    short = TITLES | {"plane_1995": "Regression on the three features of 1995"}
+    axis.set_yticks(range(len(names)), [short[name] for name in names])
     axis.set_xlim(0.875, 0.995)
     axis.xaxis.set_major_formatter(_percent)
     axis.set_xlabel("Accuracy on patients the model has not seen")
@@ -121,7 +123,7 @@ def models(results: Path, out: Path) -> Path:
     baseline = summary["always_benign"]["accuracy"]["mean"]
     _titles(
         figure,
-        "It did not need a neural network: a logistic regression does better",
+        "It did not need a neural network: a logistic regression does at least as well",
         "Ten-fold cross-validation repeated ten times, the same folds for every model. Dot: mean. "
         f'Line: lowest and highest repeat.\nFor scale: always answering "benign" is right {baseline:.1%} of the time.',
     )
@@ -211,7 +213,7 @@ def training(results: Path, out: Path) -> Path:
     _titles(
         figure,
         "Early stopping kept the weights of 100 epochs past the best one",
-        "The 2020 recipe, one run. Keras' EarlyStopping returns the last weights unless restore_best_weights is set.",
+        "One replay of the 2020 recipe. Keras' EarlyStopping returns the last weights unless restore_best_weights is set.",
     )
     return _save(figure, out, "training")
 
@@ -229,19 +231,19 @@ def lottery(results: Path, out: Path) -> Path:
     )
     top = int(max(wrong_by_split.max(), wrong_by_seed.max()))
     figure, (upper, lower) = plt.subplots(2, 1, figsize=(8.4, 5.4), sharex=True)
-    figure.subplots_adjust(left=0.09, right=0.97, top=0.8, bottom=0.11, hspace=0.42)
+    figure.subplots_adjust(left=0.09, right=0.97, top=0.78, bottom=0.11, hspace=0.42)
     panels = (
         (
             upper,
             wrong_by_seed,
             NETWORK,
-            f"The split of 2020, {len(wrong_by_seed)} different starting weights",
+            f"The split of 2020, trained with {len(wrong_by_seed)} different random seeds",
         ),
         (
             lower,
             wrong_by_split,
             GREY,
-            f"{len(wrong_by_split)} different splits of the same 569 patients",
+            f"{len(wrong_by_split)} different splits of the same 569 patients, each trained with its own seed",
         ),
     )
     for axis, wrong, colour, label in panels:
@@ -253,10 +255,16 @@ def lottery(results: Path, out: Path) -> Path:
                     position, count + counts.max() * 0.03, str(count), ha="center", fontsize=9
                 )
         axis.set_title(label, fontsize=10, loc="left", color=INK)
-        axis.set_ylim(0, counts.max() * 1.22)
+        axis.set_ylim(0, counts.max() * 1.3)
         axis.set_yticks([])
         axis.spines["left"].set_visible(False)
-        axis.axvline(3, color=INK, linewidth=1, linestyle=(0, (4, 3)), zorder=0)
+        axis.plot(
+            [3, 3],
+            [counts.loc[3] + counts.max() * 0.14, counts.max() * 1.3],
+            color=INK,
+            linewidth=1,
+            linestyle=(0, (4, 3)),
+        )
     upper.text(
         5.6,
         upper.get_ylim()[1] * 0.8,
@@ -269,7 +277,8 @@ def lottery(results: Path, out: Path) -> Path:
     _titles(
         figure,
         "The 97% was one draw from a wide range",
-        "The same network, data and settings as in 2020. Only the random starting weights, or the split of the patients, change.",
+        "The same network, data and settings as in 2020. The seed of the training sets the starting weights,\n"
+        "the order of the batches and the dropout.",
     )
     return _save(figure, out, "lottery")
 
@@ -278,54 +287,48 @@ def lottery(results: Path, out: Path) -> Path:
 
 
 def thresholds(results: Path, out: Path) -> Path:
-    """Missed cancers against false alarms as the threshold moves."""
+    """Missed cancers against false alarms as the threshold moves, repeat by repeat."""
     payload = read_result(results, "decisions")
-    malignant, benign = payload["malignant"], payload["benign"]
-    careful_alarms = {
-        name: payload["thresholds"][name]["careful"]["false_alarms"]
-        for name in ("network_2020", "logistic")
-    }
-    ratio = careful_alarms["network_2020"] / careful_alarms["logistic"]
-    figure, axis = plt.subplots(figsize=(8.4, 4.6))
-    figure.subplots_adjust(left=0.1, right=0.96, top=0.77, bottom=0.14)
+    predictions = pd.read_csv(results / "predictions" / "compare.csv")
+    malignant, benign, repeats = payload["malignant"], payload["benign"], payload["repeats"]
+    figure, axis = plt.subplots(figsize=(8.4, 4.9))
+    figure.subplots_adjust(left=0.1, right=0.96, top=0.76, bottom=0.13)
     for name, colour, label, note_at in (
-        ("network_2020", NETWORK, "The 2020 network", (0.47, 0.036)),
-        ("logistic", SIMPLE, "Logistic regression", (0.24, 0.05)),
+        ("network_2020", NETWORK, "The 2020 network", (0.5, 0.027)),
+        ("logistic", SIMPLE, "Logistic regression", (0.19, 0.04)),
     ):
         block = payload["thresholds"][name]
-        alarms = np.array(block["curve"]["false_alarms"]) / benign
-        missed = np.array(block["curve"]["missed"]) / malignant
-        axis.plot(alarms, missed, color=colour, linewidth=2.2)
+        for _, rows in predictions.groupby("repeat"):
+            alarms, caught, _ = roc_curve(rows["truth"], rows[name], drop_intermediate=False)
+            axis.plot(alarms, 1 - caught, color=colour, linewidth=0.9, alpha=0.4)
         half, careful = block["at_half"], block["careful"]
         axis.scatter(
             [half["false_alarms"] / benign],
             [half["missed"] / malignant],
-            s=70,
+            s=75,
             color=colour,
-            zorder=4,
+            edgecolor="white",
+            linewidth=1.2,
+            zorder=5,
         )
+        flagged = np.array([entry["false_alarms"] for entry in careful["by_repeat"]]) / benign
+        missed = np.array([entry["missed"] for entry in careful["by_repeat"]]) / malignant
         axis.scatter(
-            [careful["false_alarms"] / benign],
-            [careful["missed"] / malignant],
-            s=80,
-            color="white",
-            edgecolor=colour,
-            linewidth=2,
-            zorder=4,
+            flagged, missed, s=42, color="white", edgecolor=colour, linewidth=1.6, zorder=4
         )
         axis.annotate(
-            f"{label}\n{careful['false_alarms'] / benign:.0%} of the benign flagged",
-            (careful["false_alarms"] / benign, careful["missed"] / malignant),
+            f"{label}\n{flagged.min():.0%} to {flagged.max():.0%} of the benign flagged",
+            (float(np.median(flagged)), float(np.median(missed))),
             xytext=note_at,
             ha="center",
             fontsize=9.5,
             arrowprops={"arrowstyle": "-", "color": AXIS},
         )
-    axis.axhline(0.01, color=AXIS, linewidth=1, linestyle=(0, (4, 3)))
+    axis.axhline(0.01, color=AXIS, linewidth=1, linestyle=(0, (4, 3)), zorder=1)
     axis.text(
-        0.6, 0.0108, "99 of 100 cancers caught", ha="right", va="bottom", color=MUTED, fontsize=9
+        0.845, 0.0108, "99 of 100 cancers caught", ha="right", va="bottom", color=MUTED, fontsize=9
     )
-    axis.set_xlim(0, 0.6)
+    axis.set_xlim(0, 0.85)
     axis.set_ylim(0, 0.065)
     axis.xaxis.set_major_formatter(_percent)
     axis.yaxis.set_major_formatter(_percent)
@@ -341,7 +344,7 @@ def thresholds(results: Path, out: Path) -> Path:
             linestyle="",
             color=INK,
             markersize=7,
-            label="Threshold of 50%, as in 2020",
+            label="Threshold of 50%, as in 2020 (mean of the repeats)",
         ),
         Line2D(
             [],
@@ -350,16 +353,25 @@ def thresholds(results: Path, out: Path) -> Path:
             linestyle="",
             markerfacecolor="white",
             markeredgecolor=INK,
-            markeredgewidth=2,
-            markersize=7,
-            label="Threshold that catches 99 of 100 cancers",
+            markeredgewidth=1.6,
+            markersize=6,
+            label="Threshold that catches 99 cancers in 100 (one per repeat)",
         ),
     ]
     axis.legend(handles=handles, loc="upper right", fontsize=9.5)
+    against = payload["thresholds"]["network_2020"]["careful"]["against_logistic"]
+    more = against["repeats_with_more_false_alarms"]
+    if more == repeats and against["lowest_ratio"] >= 2:
+        needs = "needs twice the false alarms or more"
+    elif more == repeats:
+        needs = "needs more false alarms every time"
+    else:
+        needs = f"needs more false alarms in {more} of {repeats} repeats"
     _titles(
         figure,
-        f"To catch 99 cancers in 100, the network raises {_count(int(ratio)).lower()} times as many false alarms",
-        "Each curve: every threshold between 0 and 1, on predictions for patients the model had not seen.",
+        f"To catch 99 cancers in 100, the network {needs}",
+        f"One line for each of the {_count(repeats).lower()} repeats of the cross-validation: every threshold between 0 and 1,\n"
+        "on predictions for patients the model had not seen. The lower a line runs, the better.",
     )
     return _save(figure, out, "thresholds")
 
@@ -399,7 +411,7 @@ def confidence(results: Path, out: Path) -> Path:
     _titles(
         figure,
         "When the 2020 network is wrong, it is often more than 99% sure",
-        "A probability above 99% or below 1% counts as sure. Training 100 epochs past the best one makes it worse.",
+        "Sure: a probability above 99% or below 1%. Keeping the weights of 100 epochs past the best one makes it worse.",
     )
     return _save(figure, out, "confidence")
 
@@ -421,8 +433,8 @@ def hard_cases(tumours: Tumours, results: Path, out: Path) -> Path:
         for entry in hard["tumours"]
         if entry["models_usually_wrong"] == hard["contenders"]
     ]
-    figure, axis = plt.subplots(figsize=(8.4, 5.2))
-    figure.subplots_adjust(left=0.03, right=0.97, top=0.8, bottom=0.04)
+    figure, axis = plt.subplots(figsize=(8.4, 5.6))
+    figure.subplots_adjust(left=0.03, right=0.97, top=0.74, bottom=0.03)
     for mask, colour in ((~tumours.malignant, BENIGN), (tumours.malignant, MALIGNANT)):
         axis.scatter(points[mask, 0], points[mask, 1], s=16, color=colour, alpha=0.55, linewidths=0)
     axis.scatter(
@@ -462,7 +474,7 @@ def hard_cases(tumours: Tumours, results: Path, out: Path) -> Path:
             markerfacecolor="none",
             markeredgecolor=MUTED,
             markersize=8,
-            label=f"Usually wrong for some models ({len(some)})",
+            label=f"Wrong in most repeats for some of the eight models ({len(some)})",
         ),
         Line2D(
             [],
@@ -473,15 +485,18 @@ def hard_cases(tumours: Tumours, results: Path, out: Path) -> Path:
             markeredgecolor=INK,
             markeredgewidth=2.2,
             markersize=9,
-            label=f"Usually wrong for all eight ({len(every)})",
+            label=f"Wrong in most repeats for all eight ({len(every)})",
         ),
     ]
-    axis.legend(handles=handles, loc="upper right", fontsize=9.5)
+    axis.legend(handles=handles, loc="lower left", bbox_to_anchor=(0.0, 1.0), ncols=2, fontsize=9.5)
+    cancers = hard["malignant_among_wrong_for_all"] == len(every)
     _titles(
         figure,
-        f"{_count(len(every))} cancers sit among the benign tumours, and every model misses them",
+        f"{_count(len(every))} cancers are missed by all eight models"
+        if cancers
+        else f"{_count(len(every))} tumours are misdiagnosed by all eight models",
         "All 569 tumours, placed by their 30 measurements (the two main directions of variation).\n"
-        f"{hard['never_wrong_for_any']} of them are never diagnosed wrongly by any of the eight serious models.",
+        f"{hard['never_wrong_for_any']} of them are never diagnosed wrongly by any of the eight models, in any repeat.",
     )
     return _save(figure, out, "hard-cases")
 
@@ -496,7 +511,7 @@ def features(results: Path, out: Path) -> Path:
     columns = (
         ("mean", "mean {}", "Mean"),
         ("error", "{} error", "Standard error"),
-        ("worst", "worst {}", "Worst (largest three)"),
+        ("worst", "worst {}", "Worst"),
     )
     order = sorted(
         MEASUREMENTS,
@@ -528,9 +543,9 @@ def features(results: Path, out: Path) -> Path:
     groups = payload["groups"]
     _titles(
         figure,
-        "The largest nuclei carry the diagnosis",
-        'AUC of each feature used alone (0.5: useless, 1.0: perfect). A logistic regression on the ten "worst"\n'
-        f"features scores {groups['worst']['accuracy']['mean']:.1%}; on all thirty, {groups['all']['accuracy']['mean']:.1%}.",
+        'Ten of the thirty features are enough: the "worst" values',
+        'AUC of each feature used alone (0.5: useless, 1.0: perfect). "Worst": the mean of its three largest values.\n'
+        f'A logistic regression on the ten "worst" features scores {groups["worst"]["accuracy"]["mean"]:.1%}; on all thirty, {groups["all"]["accuracy"]["mean"]:.1%}.',
     )
     return _save(figure, out, "features")
 
@@ -567,10 +582,15 @@ def learning(results: Path, out: Path) -> Path:
     axis.set_xlabel("Patients used for training")
     axis.set_ylabel("Accuracy on 114 others")
     _grid(axis, "y")
+    final = payload["curve"][str(sizes[-1])]["network_best"]["mean"]
+    ahead = [size for size in sizes if payload["curve"][str(size)]["logistic"]["mean"] > final]
     _titles(
         figure,
-        "160 patients are enough; the last two percent are not a matter of more data",
-        f"Mean of {payload['draws']} random draws for each size. The network keeps its best weights here.",
+        f"With {ahead[0]} patients, the regression is ahead of the network with {sizes[-1]}"
+        if ahead
+        else "Accuracy against the number of patients",
+        f"Mean of {payload['draws']} random draws for each size. The network keeps its best weights here and,\n"
+        "as in 2020, sets a quarter of its patients aside to decide when to stop.",
     )
     return _save(figure, out, "learning")
 

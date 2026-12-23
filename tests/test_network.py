@@ -84,9 +84,21 @@ def test_the_same_seed_gives_the_same_network() -> None:
     assert not first.history.equals(other.history)
 
 
-def test_the_classifier_behaves_like_a_scikit_learn_estimator() -> None:
+def test_the_classifier_scales_with_the_rows_its_weights_are_fitted_on() -> None:
+    """As in 2020: the rows that decide when to stop take no part in the scaling."""
     x, y = blobs(160, 0)
     estimator = network.NetworkClassifier(replace(RECIPE_2020, epochs=30, patience=30), seed=1)
+
+    fitted = clone(estimator).fit(x, y)
+    in_other_units = clone(estimator).fit(x * 4, y)
+
+    assert fitted.scaler_.n_samples_seen_ == 120  # three quarters of 160
+    assert np.array_equal(fitted.predict_proba(x), in_other_units.predict_proba(x * 4))
+
+
+def test_the_classifier_behaves_like_a_scikit_learn_estimator() -> None:
+    x, y = blobs(160, 0)
+    estimator = network.NetworkClassifier(replace(RECIPE_2020, epochs=200, patience=200), seed=1)
 
     fitted = clone(estimator).fit(x, y)
     probabilities = fitted.predict_proba(x[:7])
