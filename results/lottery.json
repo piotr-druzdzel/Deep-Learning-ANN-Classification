@@ -44,6 +44,11 @@
     "min": 0.0,
     "max": 6.0
   },
+  "network_minus_logistic": {
+    "mean": -0.005877,
+    "low": -0.007513,
+    "high": -0.004242
+  },
   "network_better": 31,
   "same": 71,
   "logistic_better": 98,

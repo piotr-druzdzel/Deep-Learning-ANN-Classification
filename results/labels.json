@@ -46,5 +46,54 @@
       0.87941,
       0.995883
     ]
-  }
+  },
+  "history_2020": [
+    {
+      "commit": "447b77c",
+      "hidden": [
+        30,
+        30
+      ],
+      "missed": 2,
+      "false_alarms": 2,
+      "wrong": 4,
+      "right": 110
+    },
+    {
+      "commit": "f9ec49a",
+      "hidden": [
+        30,
+        30,
+        30
+      ],
+      "missed": 1,
+      "false_alarms": 1,
+      "wrong": 2,
+      "right": 112
+    },
+    {
+      "commit": "e0574bf",
+      "hidden": [
+        30,
+        30,
+        30
+      ],
+      "missed": 2,
+      "false_alarms": 1,
+      "wrong": 3,
+      "right": 111
+    },
+    {
+      "commit": "385d1aa",
+      "hidden": [
+        30,
+        20,
+        10
+      ],
+      "missed": 1,
+      "false_alarms": 2,
+      "wrong": 3,
+      "right": 111
+    }
+  ]
 }

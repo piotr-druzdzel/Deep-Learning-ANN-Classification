@@ -6,6 +6,7 @@ readme = "README.md"
 authors = [{ name = "Piotr Drużdżel" }]
 requires-python = ">=3.12"
 dependencies = [
+    "joblib>=1.5.0",
     "matplotlib>=3.11.2",
     "numpy>=2.5.5",
     "pandas>=3.1.2",
@@ -52,7 +53,7 @@ mypy_path = "tests"
 untyped_calls_exclude = ["torch"] # Tensor.backward and friends carry no annotations
 
 [[tool.mypy.overrides]]
-module = ["sklearn.*", "matplotlib.*"]
+module = ["sklearn.*", "matplotlib.*", "joblib.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

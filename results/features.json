@@ -122,6 +122,11 @@
     }
   },
   "measurements_where_the_worst_value_says_most": 8,
+  "features_where_lower_means_malignant": [
+    "mean fractal dimension",
+    "smoothness error",
+    "symmetry error"
+  ],
   "a_plane_separates_all_tumours": true,
   "pairs": 435,
   "pairs_correlated_above_0.9": 21,
@@ -130,7 +135,9 @@
   "groups": {
     "worst_perimeter": {
       "features": 1,
+      "seeds": 1,
       "repeats": 10,
+      "runs": 10,
       "accuracy": {
         "mean": 0.917047,
         "sd": 0.001112,
@@ -176,7 +183,9 @@
     },
     "plane_1995": {
       "features": 3,
+      "seeds": 1,
       "repeats": 10,
+      "runs": 10,
       "accuracy": {
         "mean": 0.964675,
         "sd": 0.002104,
@@ -222,7 +231,9 @@
     },
     "mean": {
       "features": 10,
+      "seeds": 1,
       "repeats": 10,
+      "runs": 10,
       "accuracy": {
         "mean": 0.937786,
         "sd": 0.002646,
@@ -268,7 +279,9 @@
     },
     "error": {
       "features": 10,
+      "seeds": 1,
       "repeats": 10,
+      "runs": 10,
       "accuracy": {
         "mean": 0.876274,
         "sd": 0.002894,
@@ -314,7 +327,9 @@
     },
     "worst": {
       "features": 10,
+      "seeds": 1,
       "repeats": 10,
+      "runs": 10,
       "accuracy": {
         "mean": 0.976977,
         "sd": 0.001748,
@@ -360,7 +375,9 @@
     },
     "size": {
       "features": 6,
+      "seeds": 1,
       "repeats": 10,
+      "runs": 10,
       "accuracy": {
         "mean": 0.927944,
         "sd": 0.001435,
@@ -406,7 +423,9 @@
     },
     "all": {
       "features": 30,
+      "seeds": 1,
       "repeats": 10,
+      "runs": 10,
       "accuracy": {
         "mean": 0.978032,
         "sd": 0.003016,

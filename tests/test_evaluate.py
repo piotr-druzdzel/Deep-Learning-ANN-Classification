@@ -45,7 +45,9 @@ def test_every_tumour_is_predicted_once_per_repeat_on_shared_folds() -> None:
     rng = np.random.default_rng(0)
     y = np.arange(120) % 2
     x = rng.normal(size=(120, 4)) + y[:, None]
-    models = {"guess": DummyClassifier(strategy="prior"), "line": LogisticRegression()}
+    models = evaluate.fit_each(
+        {"guess": DummyClassifier(strategy="prior"), "line": LogisticRegression()}
+    )
 
     table = evaluate.out_of_fold(models, x, y, repeats=3, folds=5, seed=1)
 
@@ -64,13 +66,41 @@ def test_the_summary_is_the_mean_and_spread_over_the_repeats() -> None:
     rng = np.random.default_rng(0)
     y = np.arange(100) % 2
     x = rng.normal(size=(100, 3)) + 2 * y[:, None]
-    table = evaluate.out_of_fold({"line": LogisticRegression()}, x, y, repeats=4, folds=5, seed=0)
+    line = evaluate.fit_each({"line": LogisticRegression()})
+    table = evaluate.out_of_fold(line, x, y, repeats=4, folds=5, seed=0)
 
     summary = evaluate.summarise(table, "line")
 
-    assert summary["repeats"] == 4
+    assert (summary["seeds"], summary["repeats"], summary["runs"]) == (1, 4, 4)
     accuracy = summary["accuracy"]
     assert accuracy["min"] <= accuracy["mean"] <= accuracy["max"]
     assert summary["missed"]["mean"] + summary["false_alarms"]["mean"] == pytest.approx(
         (1 - accuracy["mean"]) * 100
     )
+
+
+def test_a_model_with_training_seeds_has_one_run_per_seed_and_repeat() -> None:
+    rng = np.random.default_rng(0)
+    y = np.arange(100) % 2
+    x = rng.normal(size=(100, 3)) + 2 * y[:, None]
+    table = evaluate.out_of_fold(
+        evaluate.fit_each({"net_s0": LogisticRegression(), "net_s1": LogisticRegression(alpha=9)}),
+        x,
+        y,
+        repeats=3,
+        folds=5,
+    )
+
+    summary = evaluate.summarise(table, "net")
+
+    assert evaluate.columns(table, "net") == ["net_s0", "net_s1"]
+    assert evaluate.columns(table.rename(columns={"net_s0": "net"}), "net") == ["net"]
+    assert (summary["seeds"], summary["repeats"], summary["runs"]) == (2, 3, 6)
+    with pytest.raises(KeyError):
+        evaluate.columns(table, "forest")
+
+
+def test_work_is_shared_out_and_comes_back_in_order() -> None:
+    assert evaluate.each(pow, [(number, 2) for number in range(20)]) == [
+        number**2 for number in range(20)
+    ]

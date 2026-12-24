@@ -8,9 +8,14 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+from joblib import Parallel, delayed
 from sklearn.base import clone
 from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import RepeatedStratifiedKFold
+
+# Given a training part and the features of a test part: the probability of "malignant" for
+# every test row, under one name per model (or per model and training seed).
+Predict = Callable[[np.ndarray, np.ndarray, np.ndarray], dict[str, np.ndarray]]
 
 
 def wilson_interval(successes: int, trials: int, confidence: float = 0.95) -> tuple[float, float]:
@@ -56,45 +61,93 @@ def scores(truth: np.ndarray, probability: np.ndarray, threshold: float = 0.5) -
     return result
 
 
+def each(function: Callable[..., Any], arguments: list[tuple[Any, ...]]) -> list[Any]:
+    """Call ``function`` once for every tuple of arguments, on all processor cores.
+
+    The results come back in the order of the arguments, and every call brings its own seed,
+    so the numbers do not depend on how many cores there are.
+    """
+    results: list[Any] = Parallel(n_jobs=-1)(delayed(function)(*given) for given in arguments)
+    return results
+
+
+def fit_each(models: Mapping[str, Any]) -> Predict:
+    """Fit a fresh copy of every model on the training part and ask it about the test part."""
+
+    def predict(x_train: np.ndarray, y_train: np.ndarray, x_test: np.ndarray) -> dict[str, Any]:
+        return {
+            name: clone(model).fit(x_train, y_train).predict_proba(x_test)[:, 1]
+            for name, model in models.items()
+        }
+
+    return predict
+
+
+def _fold(
+    predict: Predict, x: np.ndarray, y: np.ndarray, train: np.ndarray, test: np.ndarray
+) -> pd.DataFrame:
+    part = pd.DataFrame({"sample": test, "truth": y[test]})
+    for name, probability in predict(x[train], y[train], x[test]).items():
+        part[name] = probability
+    return part
+
+
 def out_of_fold(
-    models: Mapping[str, Any],
+    predict: Predict,
     x: np.ndarray,
     y: np.ndarray,
     *,
     repeats: int = 10,
     folds: int = 10,
     seed: int = 0,
-    log: Callable[[str], None] | None = None,
 ) -> pd.DataFrame:
-    """Repeated stratified cross-validation: every model predicts every tumour once per repeat.
+    """Repeated stratified cross-validation: every tumour is predicted once per repeat.
 
-    Returns one row per repeat and tumour: ``repeat``, ``fold``, ``sample``, ``truth`` and, for
-    each model, the probability of "malignant" that it gave without having seen that tumour.
-    All models get the same folds, so they can be compared tumour by tumour.
+    Returns one row per repeat and tumour: ``repeat``, ``fold``, ``sample``, ``truth`` and the
+    probabilities of "malignant" that ``predict`` gave without having seen that tumour. All
+    models get the same folds, so they can be compared tumour by tumour.
     """
     splitter = RepeatedStratifiedKFold(n_splits=folds, n_repeats=repeats, random_state=seed)
-    parts = []
-    for number, (train, test) in enumerate(splitter.split(x, y)):
-        part = pd.DataFrame(
-            {"repeat": number // folds, "fold": number % folds, "sample": test, "truth": y[test]}
-        )
-        for name, model in models.items():
-            fitted = clone(model).fit(x[train], y[train])
-            part[name] = fitted.predict_proba(x[test])[:, 1]
-        parts.append(part)
-        if log and (number + 1) % folds == 0:
-            log(f"repeat {number // folds + 1} of {repeats} done")
-    table = pd.concat(parts, ignore_index=True)
+    parts = each(_fold, [(predict, x, y, train, test) for train, test in splitter.split(x, y)])
+    for number, part in enumerate(parts):
+        part.insert(0, "repeat", number // folds)
+        part.insert(1, "fold", number % folds)
+    table: pd.DataFrame = pd.concat(parts, ignore_index=True)
     return table.sort_values(["repeat", "sample"], ignore_index=True)
 
 
+def columns(predictions: pd.DataFrame, model: str) -> list[str]:
+    """The columns with a model's predictions: one, or one for each of its training seeds."""
+    if model in predictions.columns:
+        return [model]
+    start = f"{model}_s"
+    found = [
+        str(name)
+        for name in predictions.columns
+        if str(name).startswith(start) and str(name)[len(start) :].isdigit()
+    ]
+    if not found:
+        raise KeyError(model)
+    return found
+
+
 def summarise(predictions: pd.DataFrame, model: str) -> dict[str, Any]:
-    """Mean and spread of a model's scores over the repeats; each repeat covers every tumour."""
+    """Mean and spread of a model's scores over its runs.
+
+    A run is one repeat of the cross-validation with one training seed. It covers every tumour
+    once. A model without seeds has as many runs as there are repeats.
+    """
+    names = columns(predictions, model)
     runs = [
-        scores(rows["truth"].to_numpy(), rows[model].to_numpy())
+        scores(rows["truth"].to_numpy(), rows[name].to_numpy())
+        for name in names
         for _, rows in predictions.groupby("repeat")
     ]
-    result: dict[str, Any] = {"repeats": len(runs)}
+    result: dict[str, Any] = {
+        "seeds": len(names),
+        "repeats": len(runs) // len(names),
+        "runs": len(runs),
+    }
     for key in ("accuracy", "sensitivity", "specificity", "auc", "brier", "missed", "false_alarms"):
         values = [float(run[key]) for run in runs]
         result[key] = {

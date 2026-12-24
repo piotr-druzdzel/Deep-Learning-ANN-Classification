@@ -7,7 +7,7 @@ help: ## Show this list
 setup: ## Install the locked dependencies
 	uv sync --locked
 
-experiments: ## Run the seven experiments (about three minutes, no GPU needed)
+experiments: ## Run the seven experiments (about a minute on a dozen cores, no GPU needed)
 	uv run cancer-ann run all
 
 figures: ## Draw the figures of the README from results/

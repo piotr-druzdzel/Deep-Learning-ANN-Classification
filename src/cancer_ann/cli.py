@@ -26,9 +26,10 @@ def _run(arguments: argparse.Namespace) -> None:
         elif name == "lottery":
             experiments.lottery(tumours, results, splits=5 if quick else 200)
         elif name == "compare":
-            experiments.compare(
-                tumours, results, repeats=1 if quick else 10, folds=5 if quick else 10
-            )
+            if quick:
+                experiments.compare(tumours, results, repeats=1, folds=5, seeds=2)
+            else:
+                experiments.compare(tumours, results)
         elif name == "decisions":
             experiments.decisions(tumours, results)
         elif name == "features":
@@ -36,7 +37,7 @@ def _run(arguments: argparse.Namespace) -> None:
                 tumours, results, repeats=1 if quick else 10, folds=5 if quick else 10
             )
         elif name == "learning":
-            experiments.learning(tumours, results, draws=2 if quick else 30)
+            experiments.learning(tumours, results, draws=4 if quick else 200)
         print(f"{name}: done in {time.perf_counter() - started:.0f} s")
 
 
@@ -61,7 +62,7 @@ def main() -> None:
 
     parser = argparse.ArgumentParser(prog="cancer-ann", description=__doc__)
     commands = parser.add_subparsers(required=True)
-    run = commands.add_parser("run", help="run one experiment, or all seven (a few minutes)")
+    run = commands.add_parser("run", help="run one experiment, or all seven (about a minute)")
     run.add_argument("experiment", choices=(*EXPERIMENTS, "all"))
     run.add_argument("--quick", action="store_true", help="a small version, to see that it runs")
     run.add_argument("--results", type=Path, default=RESULTS, help="where to write the numbers")

@@ -175,10 +175,10 @@ class NetworkClassifier(ClassifierMixin, BaseEstimator):  # type: ignore[misc]
         self.classes_ = np.array([0, 1])
         return self
 
-    def predict_proba(self, X: np.ndarray) -> np.ndarray:
-        malignant = predict(
-            self.training_.model, self.scaler_.transform(np.asarray(X, dtype=float))
-        )
+    def predict_proba(self, X: np.ndarray, *, best: bool = False) -> np.ndarray:
+        """With the weights the recipe kept or, if ``best``, with those of the best epoch."""
+        model = self.training_.best_model() if best else self.training_.model
+        malignant = predict(model, self.scaler_.transform(np.asarray(X, dtype=float)))
         return np.column_stack([1 - malignant, malignant])
 
     def predict(self, X: np.ndarray) -> np.ndarray:

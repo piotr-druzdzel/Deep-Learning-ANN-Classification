@@ -7,14 +7,14 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 
 from cancer_ann import data, models
-from cancer_ann.network import NetworkClassifier
+from cancer_ann.network import RECIPE_2020, NetworkClassifier
 
 
 def test_every_model_has_a_title_and_can_be_cloned() -> None:
     zoo = models.zoo()
 
-    assert list(zoo) == list(models.TITLES)
-    for model in zoo.values():
+    assert [*zoo, *models.NETWORKS] == list(models.TITLES)
+    for model in (*zoo.values(), models.network()):
         clone(model)
 
 
@@ -46,13 +46,13 @@ def test_nothing_is_tuned() -> None:
     zoo = models.zoo()
 
     assert zoo["forest"].n_estimators == 100  # the default of scikit-learn
-    assert zoo["logistic"][-1].alpha == 1.0
+    assert (zoo["logistic"][-1].alpha, zoo["logistic"][-1].max_iter) == (1.0, 100)
     assert zoo["svm"][-1].C == 1.0
     assert zoo["neighbours"][-1].n_neighbors == 5
-    for name, restore_best in (("network_2020", False), ("network_best", True)):
-        assert isinstance(zoo[name], NetworkClassifier)
-        assert zoo[name].recipe.hidden == (30, 20, 10)
-        assert zoo[name].recipe.restore_best is restore_best
+    network = models.network(3)
+    assert isinstance(network, NetworkClassifier)
+    assert network.recipe == RECIPE_2020 and network.seed == 3
+    assert network.recipe.restore_best is False  # the weights of the last epoch, as in 2020
 
 
 def test_always_benign_misses_every_cancer(tumours: data.Tumours) -> None:

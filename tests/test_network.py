@@ -96,6 +96,20 @@ def test_the_classifier_scales_with_the_rows_its_weights_are_fitted_on() -> None
     assert np.array_equal(fitted.predict_proba(x), in_other_units.predict_proba(x * 4))
 
 
+def test_one_training_answers_with_the_last_weights_or_with_the_best() -> None:
+    x, y = blobs(160, 0, gap=1.0)
+    recipe = replace(RECIPE_2020, epochs=300, patience=40, dropout=0.0)
+    fitted = network.NetworkClassifier(recipe, seed=0).fit(x, y)
+    scaled = fitted.scaler_.transform(x)
+
+    last, best = fitted.predict_proba(x)[:, 1], fitted.predict_proba(x, best=True)[:, 1]
+
+    assert fitted.training_.last_epoch > fitted.training_.best_epoch
+    assert np.array_equal(last, network.predict(fitted.training_.model, scaled))
+    assert np.array_equal(best, network.predict(fitted.training_.best_model(), scaled))
+    assert not np.array_equal(last, best)
+
+
 def test_the_classifier_behaves_like_a_scikit_learn_estimator() -> None:
     x, y = blobs(160, 0)
     estimator = network.NetworkClassifier(replace(RECIPE_2020, epochs=200, patience=200), seed=1)

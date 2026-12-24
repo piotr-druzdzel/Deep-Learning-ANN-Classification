@@ -1,12 +1,11 @@
 """The contenders, from "always benign" to the neural network.
 
-Nothing is tuned. The scikit-learn models run with their default settings (the logistic
-regression only gets more iterations, so that it converges), and the network is the 2020 recipe.
+Nothing is tuned. The scikit-learn models run with their default settings, and the network is
+the 2020 recipe.
 """
 
 from __future__ import annotations
 
-from dataclasses import replace
 from typing import Any, Self
 
 import numpy as np
@@ -25,6 +24,9 @@ from cancer_ann.network import RECIPE_2020, NetworkClassifier
 
 # The three features of the separating plane that the authors of the data published in 1995.
 PLANE_1995 = ("mean texture", "worst area", "worst smoothness")
+
+# The two rows of the network: its weights as kept in 2020, and those of its best epoch.
+NETWORKS = ("network_2020", "network_best")
 
 TITLES = {
     "always_benign": 'Always answer "benign"',
@@ -57,7 +59,7 @@ class Columns(TransformerMixin, BaseEstimator):  # type: ignore[misc]
 
 def logistic(*names: str) -> Any:
     """Logistic regression on standardised features: on all of them, or on the named ones."""
-    steps = [StandardScaler(), LogisticRegression(max_iter=5000)]
+    steps = [StandardScaler(), LogisticRegression()]
     return make_pipeline(Columns(names), *steps) if names else make_pipeline(*steps)
 
 
@@ -74,13 +76,17 @@ class MarginSVC(SVC):  # type: ignore[misc]
         return np.column_stack([1 - positive, positive])
 
 
-def network(seed: int = 0, *, restore_best: bool = False) -> Any:
-    """The 2020 network, with its own scaling and its own early-stopping rows."""
-    return NetworkClassifier(replace(RECIPE_2020, restore_best=restore_best), seed=seed)
+def network(seed: int = 0) -> NetworkClassifier:
+    """The 2020 network, with its own scaling and its own early-stopping rows.
+
+    One training answers for both rows of the comparison: ``predict_proba(x)`` uses the weights
+    of the last epoch, as in 2020, and ``predict_proba(x, best=True)`` those of the best one.
+    """
+    return NetworkClassifier(RECIPE_2020, seed=seed)
 
 
 def zoo(seed: int = 0) -> dict[str, Any]:
-    """Every model of the comparison, untrained and untuned."""
+    """The scikit-learn models of the comparison, untrained and untuned."""
     return {
         "always_benign": DummyClassifier(strategy="constant", constant=0),
         "one_question": DecisionTreeClassifier(max_depth=1, random_state=seed),
@@ -90,6 +96,4 @@ def zoo(seed: int = 0) -> dict[str, Any]:
         "svm": make_pipeline(StandardScaler(), MarginSVC()),
         "forest": RandomForestClassifier(random_state=seed),
         "boosting": HistGradientBoostingClassifier(random_state=seed),
-        "network_2020": network(seed),
-        "network_best": network(seed, restore_best=True),
     }

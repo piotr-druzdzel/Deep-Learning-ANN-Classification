@@ -84,10 +84,11 @@ def features_table(results: Path) -> str:
 
 def block(results: Path) -> str:
     return (
-        "Ten models, each trained and tested 100 times on the same folds "
-        "(ten-fold cross-validation, repeated ten times). Means over the ten repeats. "
-        "The last column is the difference in accuracy to the logistic regression, in percentage "
-        "points, with the interval that 95% of ten thousand redraws of the 569 tumours fall in.\n\n"
+        "Ten models, each trained and tested 100 times on the same folds (ten-fold "
+        "cross-validation, repeated ten times). The network is trained five times on every fold, "
+        "with five seeds, and its rows are means over all of them. The last column is the "
+        "difference in accuracy to the logistic regression, in percentage points, with the "
+        "interval that 95% of ten thousand redraws of the 569 tumours fall in.\n\n"
         f"{models_table(results)}\n\n"
         "The same test for a logistic regression that is given only some of the features:\n\n"
         f"{features_table(results)}"

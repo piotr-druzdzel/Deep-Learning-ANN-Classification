@@ -1,5 +1,5 @@
 {
-  "draws": 30,
+  "draws": 200,
   "test_size": 114,
   "sizes": [
     20,
@@ -12,86 +12,184 @@
   "curve": {
     "20": {
       "logistic": {
-        "mean": 0.92807,
-        "sd": 0.034044,
-        "min": 0.842105,
-        "max": 0.982456
+        "mean": 0.930614,
+        "low": 0.926216,
+        "high": 0.935012
+      },
+      "network_2020": {
+        "mean": 0.872281,
+        "low": 0.865562,
+        "high": 0.878999
       },
       "network_best": {
-        "mean": 0.84269,
-        "sd": 0.08656,
-        "min": 0.622807,
-        "max": 0.95614
+        "mean": 0.859868,
+        "low": 0.848306,
+        "high": 0.87143
+      },
+      "logistic_minus_network": {
+        "mean": 0.058333,
+        "low": 0.051567,
+        "high": 0.065099
+      },
+      "logistic_minus_network_with_all": {
+        "mean": -0.040307,
+        "low": -0.04504,
+        "high": -0.035574
+      },
+      "logistic_minus_network_with_twice": {
+        "mean": 0.019211,
+        "low": 0.013422,
+        "high": 0.024999
       }
     },
     "40": {
       "logistic": {
-        "mean": 0.951462,
-        "sd": 0.021577,
-        "min": 0.903509,
-        "max": 1.0
+        "mean": 0.948377,
+        "low": 0.944731,
+        "high": 0.952024
+      },
+      "network_2020": {
+        "mean": 0.911404,
+        "low": 0.906504,
+        "high": 0.916303
       },
       "network_best": {
-        "mean": 0.919006,
-        "sd": 0.038868,
-        "min": 0.833333,
-        "max": 0.964912
+        "mean": 0.908333,
+        "low": 0.902972,
+        "high": 0.913694
+      },
+      "logistic_minus_network": {
+        "mean": 0.036974,
+        "low": 0.032197,
+        "high": 0.04175
+      },
+      "logistic_minus_network_with_all": {
+        "mean": -0.022544,
+        "low": -0.026449,
+        "high": -0.018639
+      },
+      "logistic_minus_network_with_twice": {
+        "mean": 0.010088,
+        "low": 0.005428,
+        "high": 0.014747
       }
     },
     "80": {
       "logistic": {
-        "mean": 0.964035,
-        "sd": 0.018764,
-        "min": 0.929825,
-        "max": 0.991228
+        "mean": 0.962149,
+        "low": 0.959647,
+        "high": 0.964652
+      },
+      "network_2020": {
+        "mean": 0.938289,
+        "low": 0.934163,
+        "high": 0.942416
       },
       "network_best": {
-        "mean": 0.946199,
-        "sd": 0.022421,
-        "min": 0.885965,
-        "max": 0.973684
+        "mean": 0.935132,
+        "low": 0.93078,
+        "high": 0.939483
+      },
+      "logistic_minus_network": {
+        "mean": 0.02386,
+        "low": 0.020099,
+        "high": 0.02762
+      },
+      "logistic_minus_network_with_all": {
+        "mean": -0.008772,
+        "low": -0.011394,
+        "high": -0.006149
+      },
+      "logistic_minus_network_with_twice": {
+        "mean": 0.006535,
+        "low": 0.003643,
+        "high": 0.009427
       }
     },
     "160": {
       "logistic": {
-        "mean": 0.977193,
-        "sd": 0.01295,
-        "min": 0.938596,
-        "max": 1.0
+        "mean": 0.969211,
+        "low": 0.967,
+        "high": 0.971421
+      },
+      "network_2020": {
+        "mean": 0.955614,
+        "low": 0.952754,
+        "high": 0.958474
       },
       "network_best": {
-        "mean": 0.95848,
-        "sd": 0.022445,
-        "min": 0.894737,
-        "max": 0.991228
+        "mean": 0.953465,
+        "low": 0.9501,
+        "high": 0.95683
+      },
+      "logistic_minus_network": {
+        "mean": 0.013596,
+        "low": 0.011099,
+        "high": 0.016093
+      },
+      "logistic_minus_network_with_all": {
+        "mean": -0.001711,
+        "low": -0.00415,
+        "high": 0.000729
+      },
+      "logistic_minus_network_with_twice": {
+        "mean": 0.001579,
+        "low": -0.000617,
+        "high": 0.003775
       }
     },
     "320": {
       "logistic": {
-        "mean": 0.97807,
-        "sd": 0.014705,
-        "min": 0.938596,
-        "max": 1.0
+        "mean": 0.974211,
+        "low": 0.97236,
+        "high": 0.976061
+      },
+      "network_2020": {
+        "mean": 0.967632,
+        "low": 0.96541,
+        "high": 0.969854
       },
       "network_best": {
-        "mean": 0.97193,
-        "sd": 0.014642,
-        "min": 0.938596,
-        "max": 0.991228
+        "mean": 0.965658,
+        "low": 0.963438,
+        "high": 0.967878
+      },
+      "logistic_minus_network": {
+        "mean": 0.006579,
+        "low": 0.004835,
+        "high": 0.008323
+      },
+      "logistic_minus_network_with_all": {
+        "mean": 0.003289,
+        "low": 0.001404,
+        "high": 0.005175
       }
     },
     "455": {
       "logistic": {
-        "mean": 0.978655,
-        "sd": 0.010477,
-        "min": 0.95614,
-        "max": 1.0
+        "mean": 0.977237,
+        "low": 0.975421,
+        "high": 0.979053
+      },
+      "network_2020": {
+        "mean": 0.970921,
+        "low": 0.968791,
+        "high": 0.973052
       },
       "network_best": {
-        "mean": 0.97076,
-        "sd": 0.01463,
-        "min": 0.947368,
-        "max": 0.991228
+        "mean": 0.969167,
+        "low": 0.966997,
+        "high": 0.971337
+      },
+      "logistic_minus_network": {
+        "mean": 0.006316,
+        "low": 0.004536,
+        "high": 0.008095
+      },
+      "logistic_minus_network_with_all": {
+        "mean": 0.006316,
+        "low": 0.004536,
+        "high": 0.008095
       }
     }
   }
