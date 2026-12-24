@@ -489,7 +489,12 @@ def _thresholds(
                 "false_alarms": float((scores[:, ~malignant] >= threshold).sum() / len(scores)),
             }
 
-        points = [at(edge) for edge in np.unique(np.quantile(scores, np.linspace(0, 1, 201)))]
+        # For every number of cancers that may be missed, up to 14 of the 212: the false alarms
+        # that the highest such threshold costs, in every run. Two missed is the row above.
+        lowest = np.sort(scores[:, malignant], axis=1)[:, :15]
+        cost = np.array(
+            [(scores[:, ~malignant] >= lowest[:, [allowed]]).sum(axis=1) for allowed in range(15)]
+        )
         thresholds[name] = {
             "runs": len(scores),
             "at_half": at(0.5),
@@ -512,9 +517,13 @@ def _thresholds(
                     for run in range(len(scores))
                 ],
             },
-            "curve": {
-                key: [point[key] for point in points]
-                for key in ("threshold", "missed", "false_alarms")
+            "trade_off": {
+                "missed": list(range(15)),
+                "false_alarms": {
+                    "median": np.median(cost, axis=1).tolist(),
+                    "lower_quartile": np.quantile(cost, 0.25, axis=1).tolist(),
+                    "upper_quartile": np.quantile(cost, 0.75, axis=1).tolist(),
+                },
             },
         }
 
@@ -695,7 +704,7 @@ def _hard_cases(tumours: Tumours, predictions: pd.DataFrame) -> dict[str, Any]:
 
 
 def decisions(
-    tumours: Tumours, results: Path, log: Log = print, *, redraws: int = 2000
+    tumours: Tumours, results: Path, log: Log = print, *, redraws: int = 20_000
 ) -> dict[str, Any]:
     """Thresholds, calibration and hard cases, all from the predictions of ``compare``."""
     predictions = pd.read_csv(results / "predictions" / "compare.csv")

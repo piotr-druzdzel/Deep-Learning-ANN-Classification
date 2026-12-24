@@ -165,13 +165,12 @@ def test_the_thresholds_are_quoted_as_they_came_out() -> None:
     def median(block: dict[str, Any]) -> str:
         return f"{whole(alarms(block)['median'])} ({alarms(block)['median'] / 357:.0%})"
 
-    def cut(block: dict[str, Any]) -> str:
-        careful = block["careful"]
-        return f"{careful['lowest_threshold']:.2f} to {careful['highest_threshold']:.2f}"
-
-    assert round(restored["careful"]["against_logistic"]["ratio_of_medians"]) == 3
+    by_seed = network["careful"]["median_by_seed"]
     low, high = against["ratio_of_medians_interval"]
-    assert 0.9 <= low <= 1.1 and round(high) == 11  # "from about as many ... to eleven times"
+    assert 0.8 <= low <= 1.1 and 8 <= high <= 12  # "from none to roughly ten times as many"
+    assert against["share_of_redraws_with_a_higher_median"] > 0.9  # "more than nine ... out of ten"
+    # "helps and does not cure it": fewer than as trained, still twice the regression's or more.
+    assert alarms(network)["median"] > alarms(restored)["median"] >= 2 * alarms(simple)["median"]
     assert all(run["missed"] <= 2 for run in network["careful"]["by_run"])  # "at most 2 of the 212"
     assert not missing(
         [
@@ -183,12 +182,14 @@ def test_the_thresholds_are_quoted_as_they_came_out() -> None:
             f"median of the runs | {median(simple)} | {median(network)} |",
             f"| {alarms(simple)['min']} and {alarms(simple)['max']} | "
             f"{alarms(network)['min']} and {alarms(network)['max']} |",
-            f"| The threshold it takes | {cut(simple)} | {cut(network)} |",
+            f"| The highest threshold that does it, in any run | {simple['careful']['highest_threshold']:.2f} "
+            f"| {network['careful']['highest_threshold']:.2f} |",
             f"in {against['runs_with_more_false_alarms']} of its {against['runs']} runs",
             f"its median is {against['lowest_ratio_by_seed']:.1f} to {against['highest_ratio_by_seed']:.1f} "
             "times the regression's",
-            f"in {against['share_of_redraws_with_a_higher_median']:.0%} of the redraws",
-            f"the median is then {whole(alarms(restored)['median'])} false alarms, still three times",
+            f"the median falls from {whole(alarms(network)['median'])} to {whole(alarms(restored)['median'])}, "
+            f"still far above the regression's {whole(alarms(simple)['median'])}",
+            f"run from {whole(min(by_seed))} to {whole(max(by_seed))} false alarms",
         ]
     )
 

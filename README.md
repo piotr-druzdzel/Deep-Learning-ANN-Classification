@@ -90,7 +90,7 @@ The notebook fixed the random seed of the split, but not of the network. Running
 - **Same split, 30 different seeds.** The seed sets the starting weights, the order of the batches and the dropout; nothing else changes. Between 1 and 5 of the 114 test patients are diagnosed wrongly: an accuracy between 95.6% and 99.1%. The run of 2020, with 3 wrong, was in the middle.
 - **200 different splits of the same patients**, each trained with its own seed. Between 0 and 10 wrong: an accuracy between 91.2% and 100%. In 198 of the 200 splits, at most 7 are wrong (93.9% or more).
 
-The history of this repository had the evidence all along. Its four commits of 23 June 2020 are four runs on the same 114 test patients: 110, 112, 111 and 111 right. The second and the third are the same architecture, trained twice within five minutes: 112 right, then 111 ([f9ec49a](https://github.com/piotr-druzdzel/Deep-Learning-ANN-Classification-Cancer-Prediction/commit/f9ec49a), [e0574bf](https://github.com/piotr-druzdzel/Deep-Learning-ANN-Classification-Cancer-Prediction/commit/e0574bf)).
+The history of this repository had the evidence all along. Its four commits of 23 June 2020 are four runs on the same 114 test patients: 110, 112, 111 and 111 right. The second and the third are the same architecture, committed five minutes apart: 112 right, then 111 ([f9ec49a](https://github.com/piotr-druzdzel/Deep-Learning-ANN-Classification-Cancer-Prediction/commit/f9ec49a), [e0574bf](https://github.com/piotr-druzdzel/Deep-Learning-ANN-Classification-Cancer-Prediction/commit/e0574bf)).
 
 A single test on 114 patients cannot say more than that. For 111 right out of 114, the 95% confidence interval runs from 92.5% to 99.1%. For 42 of 43 cancers found, it runs from 88% to 99.6%.
 
@@ -167,7 +167,7 @@ The network makes 3.9 more confident mistakes per round than the regression. Whe
 
 The threshold is the other thing the notebook did not look at. It noted that the data were "quite balanced", concluded that accuracy "can be a good measure", and used the default threshold of 50%. But a missed cancer and a false alarm do not cost the same.
 
-![Two panels. Above, curves of malignant tumours missed against benign tumours called malignant as the threshold moves: at the 50% threshold both models miss 4 to 5% of the cancers, and beyond it the network's curve lies above the regression's. Below, the share of benign tumours flagged at the threshold that still catches 99 of 100 cancers, one mark per run: 11% to 20% for the logistic regression, median 12%, and 11% to 89% for the 2020 network, median 47%.](images/thresholds.png)
+![Two panels. Above, the share of benign tumours that has to be flagged so that no more than a given share of the cancers is missed: the median run of each model, with a band for the middle half of its runs. At the 50% threshold both models miss 4 to 5% of the cancers; to miss fewer, the network has to flag more benign tumours than the regression. Below, the share flagged at the threshold that still catches 99 of 100 cancers, one mark per run: 11% to 20% for the logistic regression, median 12%, and 11% to 89% for the 2020 network, median 47%.](images/thresholds.png)
 
 Suppose the test has to catch 99 cancers in 100, so that at most 2 of the 212 are missed. In each run I looked for the threshold that does it, and counted the benign tumours it flags. A run is one repeat of the cross-validation with one training seed: 10 runs for the regression, 50 for the network.
 
@@ -177,11 +177,11 @@ Suppose the test has to catch 99 cancers in 100, so that at most 2 of the 212 ar
 | At the threshold of 50%: false alarms, of 357 | 4.0 | 6.5 |
 | To catch 99 cancers in 100: false alarms, median of the runs | 43 (12%) | 168 (47%) |
 | The fewest and the most in a run | 39 and 72 | 41 and 316 |
-| The threshold it takes | 0.02 to 0.08 | 0.00 to 0.01 |
+| The highest threshold that does it, in any run | 0.08 | 0.01 |
 
 - **The network needs more false alarms** in 49 of its 50 runs, and with every seed: its median is 2.7 to 4.4 times the regression's, depending on the seed.
-- **How much more is uncertain.** Such a threshold is set by the two or three cancers that a model scores lowest. When the tumours are drawn again, the network still needs more in 96% of the redraws, but anything from about as many false alarms as the regression to eleven times as many.
-- **Restoring the best weights does not cure it:** the median is then 129 false alarms, still three times the regression's. So the hundred extra epochs are not the main reason.
+- **How much more is uncertain.** Such a threshold is set by the two or three cancers that a model scores lowest. When the tumours are drawn again, the network still needs more in more than nine redraws out of ten. But the gap then ranges from none to roughly ten times as many false alarms (95% interval).
+- **Restoring the best weights helps and does not cure it:** the median falls from 168 to 129, still far above the regression's 43. The hundred extra epochs explain a part of the gap, not all of it.
 
 ## Finding 5: four cancers fool every model
 
@@ -310,7 +310,7 @@ tests/                   60 tests
 - **One group, one method.** 569 samples from one group at one university, documented in 1995 and all measured the same way. The numbers say what is possible on this data, not in a clinic today.
 - **569 tumours cannot rank the best models.** The top four are within 0.7 points of each other, and for each of them the interval of the difference to the regression reaches zero. Repeating the cross-validation does not add tumours.
 - **The intervals are somewhat too narrow.** They come from redrawing tumours whose predictions are already made. What another sample of patients would do to the training itself is left out.
-- **Only the network was given several seeds.** The forest and the boosted trees also use random numbers, and were run with one.
+- **Five seeds are few, and only the network got them.** With other seeds its numbers would move, the threshold numbers of Finding 4 most of all: the medians of the five seeds alone run from 116 to 189 false alarms. The forest and the boosted trees also use random numbers, and were run with one seed.
 - **The models are not tuned.** With tuning, single models might move by a few tenths of a percentage point.
 - **The network learns from three quarters of each training set**, because its recipe needs the rest for early stopping. Refitted on everything it might gain a little. I kept the recipe of 2020.
 - **The thresholds are descriptive.** The threshold that catches 99 cancers in 100 is read off the same predictions it is reported for, and two or three tumours decide where it falls. On new patients it would probably catch fewer.

@@ -299,12 +299,21 @@ def thresholds(results: Path, out: Path) -> Path:
     medians = {}
     for position, (name, colour, marker, label) in enumerate(rows):
         block = payload["thresholds"][name]
-        upper.plot(
-            np.array(block["curve"]["false_alarms"]) / benign,
-            np.array(block["curve"]["missed"]) / malignant,
+        # What it costs to miss no more than so many cancers: the median run, and the middle half.
+        missed = np.array(block["trade_off"]["missed"]) / malignant
+        cost = {
+            key: np.array(values) / benign
+            for key, values in block["trade_off"]["false_alarms"].items()
+        }
+        upper.fill_betweenx(
+            missed,
+            cost["lower_quartile"],
+            cost["upper_quartile"],
             color=colour,
-            linewidth=2.2,
+            alpha=0.2,
+            linewidth=0,
         )
+        upper.plot(cost["median"], missed, color=colour, linewidth=2.2)
         upper.scatter(
             [block["at_half"]["false_alarms"] / benign],
             [block["at_half"]["missed"] / malignant],
@@ -356,7 +365,7 @@ def thresholds(results: Path, out: Path) -> Path:
     lower.set_ylim(1.55, -0.75)
     lower.set_yticks([0, 1], [f"{label}" for _, _, _, label in rows])
     lower.set_title(
-        "The threshold that still catches 99 cancers in 100: what it costs in each run",
+        "Run by run, at the threshold that still catches 99 cancers in 100",
         fontsize=10,
         loc="left",
         color=INK,
@@ -368,8 +377,8 @@ def thresholds(results: Path, out: Path) -> Path:
     _titles(
         figure,
         f"For 99 cancers in 100, the network raises {int(medians['network_2020'] + 0.5)} false alarms; the regression, {int(medians['logistic'] + 0.5)}",
-        f"Medians, out of {benign} benign tumours. Above: the trade-off of each model as its threshold moves, averaged over\n"
-        f"the runs. Below: one mark per run, a repeat of the cross-validation with one of the network's {_count(seeds).lower()} training seeds.",
+        f"Medians of the runs, out of {benign} benign tumours. A run is a repeat of the cross-validation with one of the network's\n"
+        f"{_count(seeds).lower()} training seeds. Above: what it costs to miss fewer cancers; line: the median run, band: the middle half of the runs.",
     )
     return _save(figure, out, "thresholds")
 

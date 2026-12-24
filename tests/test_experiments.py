@@ -161,7 +161,18 @@ def test_the_careful_threshold_catches_ninety_nine_of_a_hundred(quick: Path) -> 
         alarms = careful["false_alarms"]
         assert alarms["min"] <= alarms["median"] <= alarms["max"]
         assert alarms["median"] >= block["at_half"]["false_alarms"]
-        assert len(block["curve"]["threshold"]) == len(block["curve"]["missed"])
+        # What it costs to miss no more than 0, 1, 2, ... cancers: less and less, and the cost
+        # of missing two is the careful threshold itself.
+        cost = block["trade_off"]["false_alarms"]
+        assert block["trade_off"]["missed"] == list(range(15))
+        assert cost["median"] == sorted(cost["median"], reverse=True)
+        assert cost["median"][2] == alarms["median"]
+        assert all(
+            low <= middle <= high
+            for low, middle, high in zip(
+                cost["lower_quartile"], cost["median"], cost["upper_quartile"], strict=True
+            )
+        )
     careful = decisions["thresholds"]["network_2020"]["careful"]
     assert [(run["seed"], run["repeat"]) for run in careful["by_run"]] == [
         (0, 0),
