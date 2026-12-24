@@ -1,0 +1,473 @@
+{
+  "alone": {
+    "mean radius": {
+      "auc": 0.937517,
+      "higher_means_malignant": true
+    },
+    "mean texture": {
+      "auc": 0.775824,
+      "higher_means_malignant": true
+    },
+    "mean perimeter": {
+      "auc": 0.946898,
+      "higher_means_malignant": true
+    },
+    "mean area": {
+      "auc": 0.938316,
+      "higher_means_malignant": true
+    },
+    "mean smoothness": {
+      "auc": 0.722042,
+      "higher_means_malignant": true
+    },
+    "mean compactness": {
+      "auc": 0.863782,
+      "higher_means_malignant": true
+    },
+    "mean concavity": {
+      "auc": 0.937827,
+      "higher_means_malignant": true
+    },
+    "mean concave points": {
+      "auc": 0.964438,
+      "higher_means_malignant": true
+    },
+    "mean symmetry": {
+      "auc": 0.698562,
+      "higher_means_malignant": true
+    },
+    "mean fractal dimension": {
+      "auc": 0.515466,
+      "higher_means_malignant": false
+    },
+    "radius error": {
+      "auc": 0.868334,
+      "higher_means_malignant": true
+    },
+    "texture error": {
+      "auc": 0.511594,
+      "higher_means_malignant": true
+    },
+    "perimeter error": {
+      "auc": 0.876394,
+      "higher_means_malignant": true
+    },
+    "area error": {
+      "auc": 0.926411,
+      "higher_means_malignant": true
+    },
+    "smoothness error": {
+      "auc": 0.531162,
+      "higher_means_malignant": false
+    },
+    "compactness error": {
+      "auc": 0.727281,
+      "higher_means_malignant": true
+    },
+    "concavity error": {
+      "auc": 0.780819,
+      "higher_means_malignant": true
+    },
+    "concave points error": {
+      "auc": 0.791792,
+      "higher_means_malignant": true
+    },
+    "symmetry error": {
+      "auc": 0.555111,
+      "higher_means_malignant": false
+    },
+    "fractal dimension error": {
+      "auc": 0.620303,
+      "higher_means_malignant": true
+    },
+    "worst radius": {
+      "auc": 0.970443,
+      "higher_means_malignant": true
+    },
+    "worst texture": {
+      "auc": 0.784631,
+      "higher_means_malignant": true
+    },
+    "worst perimeter": {
+      "auc": 0.975451,
+      "higher_means_malignant": true
+    },
+    "worst area": {
+      "auc": 0.969828,
+      "higher_means_malignant": true
+    },
+    "worst smoothness": {
+      "auc": 0.754056,
+      "higher_means_malignant": true
+    },
+    "worst compactness": {
+      "auc": 0.862302,
+      "higher_means_malignant": true
+    },
+    "worst concavity": {
+      "auc": 0.921364,
+      "higher_means_malignant": true
+    },
+    "worst concave points": {
+      "auc": 0.966704,
+      "higher_means_malignant": true
+    },
+    "worst symmetry": {
+      "auc": 0.736939,
+      "higher_means_malignant": true
+    },
+    "worst fractal dimension": {
+      "auc": 0.685971,
+      "higher_means_malignant": true
+    }
+  },
+  "measurements_where_the_worst_value_says_most": 8,
+  "features_where_lower_means_malignant": [
+    "mean fractal dimension",
+    "smoothness error",
+    "symmetry error"
+  ],
+  "a_plane_separates_all_tumours": true,
+  "pairs": 435,
+  "pairs_correlated_above_0.9": 21,
+  "radius_perimeter_correlation": 0.997855,
+  "radius_area_correlation": 0.987357,
+  "groups": {
+    "worst_perimeter": {
+      "features": 1,
+      "seeds": 1,
+      "repeats": 10,
+      "runs": 10,
+      "accuracy": {
+        "mean": 0.917047,
+        "sd": 0.001112,
+        "min": 0.915641,
+        "max": 0.919156
+      },
+      "sensitivity": {
+        "mean": 0.853774,
+        "sd": 0.002224,
+        "min": 0.849057,
+        "max": 0.858491
+      },
+      "specificity": {
+        "mean": 0.954622,
+        "sd": 0.001181,
+        "min": 0.952381,
+        "max": 0.955182
+      },
+      "auc": {
+        "mean": 0.974828,
+        "sd": 0.000232,
+        "min": 0.974334,
+        "max": 0.975127
+      },
+      "brier": {
+        "mean": 0.057005,
+        "sd": 0.000222,
+        "min": 0.056729,
+        "max": 0.057356
+      },
+      "missed": {
+        "mean": 31.0,
+        "sd": 0.471405,
+        "min": 30.0,
+        "max": 32.0
+      },
+      "false_alarms": {
+        "mean": 16.2,
+        "sd": 0.421637,
+        "min": 16.0,
+        "max": 17.0
+      }
+    },
+    "plane_1995": {
+      "features": 3,
+      "seeds": 1,
+      "repeats": 10,
+      "runs": 10,
+      "accuracy": {
+        "mean": 0.964675,
+        "sd": 0.002104,
+        "min": 0.961336,
+        "max": 0.966608
+      },
+      "sensitivity": {
+        "mean": 0.927358,
+        "sd": 0.004557,
+        "min": 0.919811,
+        "max": 0.933962
+      },
+      "specificity": {
+        "mean": 0.986835,
+        "sd": 0.001353,
+        "min": 0.985994,
+        "max": 0.988796
+      },
+      "auc": {
+        "mean": 0.990871,
+        "sd": 0.000267,
+        "min": 0.990368,
+        "max": 0.991161
+      },
+      "brier": {
+        "mean": 0.028356,
+        "sd": 0.000414,
+        "min": 0.027813,
+        "max": 0.029127
+      },
+      "missed": {
+        "mean": 15.4,
+        "sd": 0.966092,
+        "min": 14.0,
+        "max": 17.0
+      },
+      "false_alarms": {
+        "mean": 4.7,
+        "sd": 0.483046,
+        "min": 4.0,
+        "max": 5.0
+      }
+    },
+    "mean": {
+      "features": 10,
+      "seeds": 1,
+      "repeats": 10,
+      "runs": 10,
+      "accuracy": {
+        "mean": 0.937786,
+        "sd": 0.002646,
+        "min": 0.934974,
+        "max": 0.942004
+      },
+      "sensitivity": {
+        "mean": 0.894811,
+        "sd": 0.002279,
+        "min": 0.891509,
+        "max": 0.896226
+      },
+      "specificity": {
+        "mean": 0.963305,
+        "sd": 0.004059,
+        "min": 0.957983,
+        "max": 0.969188
+      },
+      "auc": {
+        "mean": 0.984368,
+        "sd": 0.000367,
+        "min": 0.983656,
+        "max": 0.984964
+      },
+      "brier": {
+        "mean": 0.044915,
+        "sd": 0.000757,
+        "min": 0.04398,
+        "max": 0.046473
+      },
+      "missed": {
+        "mean": 22.3,
+        "sd": 0.483046,
+        "min": 22.0,
+        "max": 23.0
+      },
+      "false_alarms": {
+        "mean": 13.1,
+        "sd": 1.449138,
+        "min": 11.0,
+        "max": 15.0
+      }
+    },
+    "error": {
+      "features": 10,
+      "seeds": 1,
+      "repeats": 10,
+      "runs": 10,
+      "accuracy": {
+        "mean": 0.876274,
+        "sd": 0.002894,
+        "min": 0.871705,
+        "max": 0.880492
+      },
+      "sensitivity": {
+        "mean": 0.765566,
+        "sd": 0.008626,
+        "min": 0.754717,
+        "max": 0.783019
+      },
+      "specificity": {
+        "mean": 0.942017,
+        "sd": 0.002657,
+        "min": 0.938375,
+        "max": 0.946779
+      },
+      "auc": {
+        "mean": 0.942471,
+        "sd": 0.00127,
+        "min": 0.940331,
+        "max": 0.944414
+      },
+      "brier": {
+        "mean": 0.090913,
+        "sd": 0.000682,
+        "min": 0.089997,
+        "max": 0.092311
+      },
+      "missed": {
+        "mean": 49.7,
+        "sd": 1.828782,
+        "min": 46.0,
+        "max": 52.0
+      },
+      "false_alarms": {
+        "mean": 20.7,
+        "sd": 0.948683,
+        "min": 19.0,
+        "max": 22.0
+      }
+    },
+    "worst": {
+      "features": 10,
+      "seeds": 1,
+      "repeats": 10,
+      "runs": 10,
+      "accuracy": {
+        "mean": 0.976977,
+        "sd": 0.001748,
+        "min": 0.973638,
+        "max": 0.980668
+      },
+      "sensitivity": {
+        "mean": 0.957075,
+        "sd": 0.002678,
+        "min": 0.95283,
+        "max": 0.962264
+      },
+      "specificity": {
+        "mean": 0.988796,
+        "sd": 0.00132,
+        "min": 0.985994,
+        "max": 0.991597
+      },
+      "auc": {
+        "mean": 0.991706,
+        "sd": 0.000336,
+        "min": 0.99091,
+        "max": 0.992178
+      },
+      "brier": {
+        "mean": 0.019802,
+        "sd": 0.000542,
+        "min": 0.019006,
+        "max": 0.020628
+      },
+      "missed": {
+        "mean": 9.1,
+        "sd": 0.567646,
+        "min": 8.0,
+        "max": 10.0
+      },
+      "false_alarms": {
+        "mean": 4.0,
+        "sd": 0.471405,
+        "min": 3.0,
+        "max": 5.0
+      }
+    },
+    "size": {
+      "features": 6,
+      "seeds": 1,
+      "repeats": 10,
+      "runs": 10,
+      "accuracy": {
+        "mean": 0.927944,
+        "sd": 0.001435,
+        "min": 0.926186,
+        "max": 0.929701
+      },
+      "sensitivity": {
+        "mean": 0.870755,
+        "sd": 0.002436,
+        "min": 0.867925,
+        "max": 0.872642
+      },
+      "specificity": {
+        "mean": 0.961905,
+        "sd": 0.001446,
+        "min": 0.960784,
+        "max": 0.963585
+      },
+      "auc": {
+        "mean": 0.979199,
+        "sd": 0.000254,
+        "min": 0.978714,
+        "max": 0.979547
+      },
+      "brier": {
+        "mean": 0.05049,
+        "sd": 0.000249,
+        "min": 0.050119,
+        "max": 0.050853
+      },
+      "missed": {
+        "mean": 27.4,
+        "sd": 0.516398,
+        "min": 27.0,
+        "max": 28.0
+      },
+      "false_alarms": {
+        "mean": 13.6,
+        "sd": 0.516398,
+        "min": 13.0,
+        "max": 14.0
+      }
+    },
+    "all": {
+      "features": 30,
+      "seeds": 1,
+      "repeats": 10,
+      "runs": 10,
+      "accuracy": {
+        "mean": 0.978032,
+        "sd": 0.003016,
+        "min": 0.973638,
+        "max": 0.982425
+      },
+      "sensitivity": {
+        "mean": 0.959906,
+        "sd": 0.006387,
+        "min": 0.948113,
+        "max": 0.966981
+      },
+      "specificity": {
+        "mean": 0.988796,
+        "sd": 0.001867,
+        "min": 0.985994,
+        "max": 0.991597
+      },
+      "auc": {
+        "mean": 0.994653,
+        "sd": 0.000964,
+        "min": 0.992442,
+        "max": 0.995785
+      },
+      "brier": {
+        "mean": 0.019754,
+        "sd": 0.001391,
+        "min": 0.017291,
+        "max": 0.022296
+      },
+      "missed": {
+        "mean": 8.5,
+        "sd": 1.354006,
+        "min": 7.0,
+        "max": 11.0
+      },
+      "false_alarms": {
+        "mean": 4.0,
+        "sd": 0.666667,
+        "min": 3.0,
+        "max": 5.0
+      }
+    }
+  }
+}

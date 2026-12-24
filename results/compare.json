@@ -1,0 +1,755 @@
+{
+  "repeats": 10,
+  "folds": 10,
+  "tumours": 569,
+  "seeds": 5,
+  "redraws": 10000,
+  "models": {
+    "always_benign": {
+      "seeds": 1,
+      "repeats": 10,
+      "runs": 10,
+      "accuracy": {
+        "mean": 0.627417,
+        "sd": 0.0,
+        "min": 0.627417,
+        "max": 0.627417
+      },
+      "sensitivity": {
+        "mean": 0.0,
+        "sd": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "specificity": {
+        "mean": 1.0,
+        "sd": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "auc": {
+        "mean": 0.5,
+        "sd": 0.0,
+        "min": 0.5,
+        "max": 0.5
+      },
+      "brier": {
+        "mean": 0.372583,
+        "sd": 0.0,
+        "min": 0.372583,
+        "max": 0.372583
+      },
+      "missed": {
+        "mean": 212.0,
+        "sd": 0.0,
+        "min": 212.0,
+        "max": 212.0
+      },
+      "false_alarms": {
+        "mean": 0.0,
+        "sd": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "against_logistic": {
+        "mean_difference": -0.350615,
+        "interval": [
+          -0.391037,
+          -0.310189
+        ],
+        "runs_better": 0,
+        "runs_worse": 10,
+        "usual_mistakes_of_this_model_only": 205,
+        "usual_mistakes_of_the_regression_only": 4
+      }
+    },
+    "one_question": {
+      "seeds": 1,
+      "repeats": 10,
+      "runs": 10,
+      "accuracy": {
+        "mean": 0.889104,
+        "sd": 0.006113,
+        "min": 0.880492,
+        "max": 0.898067
+      },
+      "sensitivity": {
+        "mean": 0.809434,
+        "sd": 0.014273,
+        "min": 0.783019,
+        "max": 0.830189
+      },
+      "specificity": {
+        "mean": 0.936415,
+        "sd": 0.011208,
+        "min": 0.915966,
+        "max": 0.952381
+      },
+      "auc": {
+        "mean": 0.886652,
+        "sd": 0.008177,
+        "min": 0.874967,
+        "max": 0.898268
+      },
+      "brier": {
+        "mean": 0.098738,
+        "sd": 0.004901,
+        "min": 0.091602,
+        "max": 0.106549
+      },
+      "missed": {
+        "mean": 40.4,
+        "sd": 3.025815,
+        "min": 36.0,
+        "max": 46.0
+      },
+      "false_alarms": {
+        "mean": 22.7,
+        "sd": 4.001389,
+        "min": 17.0,
+        "max": 30.0
+      },
+      "against_logistic": {
+        "mean_difference": -0.088928,
+        "interval": [
+          -0.109842,
+          -0.068366
+        ],
+        "runs_better": 0,
+        "runs_worse": 10,
+        "usual_mistakes_of_this_model_only": 49,
+        "usual_mistakes_of_the_regression_only": 6
+      }
+    },
+    "plane_1995": {
+      "seeds": 1,
+      "repeats": 10,
+      "runs": 10,
+      "accuracy": {
+        "mean": 0.964675,
+        "sd": 0.002104,
+        "min": 0.961336,
+        "max": 0.966608
+      },
+      "sensitivity": {
+        "mean": 0.927358,
+        "sd": 0.004557,
+        "min": 0.919811,
+        "max": 0.933962
+      },
+      "specificity": {
+        "mean": 0.986835,
+        "sd": 0.001353,
+        "min": 0.985994,
+        "max": 0.988796
+      },
+      "auc": {
+        "mean": 0.990871,
+        "sd": 0.000267,
+        "min": 0.990368,
+        "max": 0.991161
+      },
+      "brier": {
+        "mean": 0.028356,
+        "sd": 0.000414,
+        "min": 0.027813,
+        "max": 0.029127
+      },
+      "missed": {
+        "mean": 15.4,
+        "sd": 0.966092,
+        "min": 14.0,
+        "max": 17.0
+      },
+      "false_alarms": {
+        "mean": 4.7,
+        "sd": 0.483046,
+        "min": 4.0,
+        "max": 5.0
+      },
+      "against_logistic": {
+        "mean_difference": -0.013357,
+        "interval": [
+          -0.027065,
+          -0.000347
+        ],
+        "runs_better": 0,
+        "runs_worse": 10,
+        "usual_mistakes_of_this_model_only": 14,
+        "usual_mistakes_of_the_regression_only": 5
+      }
+    },
+    "logistic": {
+      "seeds": 1,
+      "repeats": 10,
+      "runs": 10,
+      "accuracy": {
+        "mean": 0.978032,
+        "sd": 0.003016,
+        "min": 0.973638,
+        "max": 0.982425
+      },
+      "sensitivity": {
+        "mean": 0.959906,
+        "sd": 0.006387,
+        "min": 0.948113,
+        "max": 0.966981
+      },
+      "specificity": {
+        "mean": 0.988796,
+        "sd": 0.001867,
+        "min": 0.985994,
+        "max": 0.991597
+      },
+      "auc": {
+        "mean": 0.994653,
+        "sd": 0.000964,
+        "min": 0.992442,
+        "max": 0.995785
+      },
+      "brier": {
+        "mean": 0.019754,
+        "sd": 0.001391,
+        "min": 0.017291,
+        "max": 0.022296
+      },
+      "missed": {
+        "mean": 8.5,
+        "sd": 1.354006,
+        "min": 7.0,
+        "max": 11.0
+      },
+      "false_alarms": {
+        "mean": 4.0,
+        "sd": 0.666667,
+        "min": 3.0,
+        "max": 5.0
+      },
+      "against_logistic": {
+        "mean_difference": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ],
+        "runs_better": 0,
+        "runs_worse": 0,
+        "usual_mistakes_of_this_model_only": 0,
+        "usual_mistakes_of_the_regression_only": 0
+      }
+    },
+    "neighbours": {
+      "seeds": 1,
+      "repeats": 10,
+      "runs": 10,
+      "accuracy": {
+        "mean": 0.96696,
+        "sd": 0.002314,
+        "min": 0.964851,
+        "max": 0.970123
+      },
+      "sensitivity": {
+        "mean": 0.928302,
+        "sd": 0.005355,
+        "min": 0.919811,
+        "max": 0.933962
+      },
+      "specificity": {
+        "mean": 0.989916,
+        "sd": 0.003011,
+        "min": 0.985994,
+        "max": 0.994398
+      },
+      "auc": {
+        "mean": 0.985829,
+        "sd": 0.001445,
+        "min": 0.983068,
+        "max": 0.988472
+      },
+      "brier": {
+        "mean": 0.028098,
+        "sd": 0.001173,
+        "min": 0.026362,
+        "max": 0.030299
+      },
+      "missed": {
+        "mean": 15.2,
+        "sd": 1.135292,
+        "min": 14.0,
+        "max": 17.0
+      },
+      "false_alarms": {
+        "mean": 3.6,
+        "sd": 1.074968,
+        "min": 2.0,
+        "max": 5.0
+      },
+      "against_logistic": {
+        "mean_difference": -0.011072,
+        "interval": [
+          -0.024253,
+          0.001757
+        ],
+        "runs_better": 0,
+        "runs_worse": 10,
+        "usual_mistakes_of_this_model_only": 11,
+        "usual_mistakes_of_the_regression_only": 5
+      }
+    },
+    "svm": {
+      "seeds": 1,
+      "repeats": 10,
+      "runs": 10,
+      "accuracy": {
+        "mean": 0.976274,
+        "sd": 0.002652,
+        "min": 0.97188,
+        "max": 0.980668
+      },
+      "sensitivity": {
+        "mean": 0.958019,
+        "sd": 0.005647,
+        "min": 0.948113,
+        "max": 0.966981
+      },
+      "specificity": {
+        "mean": 0.987115,
+        "sd": 0.002362,
+        "min": 0.983193,
+        "max": 0.991597
+      },
+      "auc": {
+        "mean": 0.99537,
+        "sd": 0.000539,
+        "min": 0.99416,
+        "max": 0.995878
+      },
+      "brier": {
+        "mean": 0.053957,
+        "sd": 0.000347,
+        "min": 0.053563,
+        "max": 0.054825
+      },
+      "missed": {
+        "mean": 8.9,
+        "sd": 1.197219,
+        "min": 7.0,
+        "max": 11.0
+      },
+      "false_alarms": {
+        "mean": 4.6,
+        "sd": 0.843274,
+        "min": 3.0,
+        "max": 6.0
+      },
+      "against_logistic": {
+        "mean_difference": -0.001757,
+        "interval": [
+          -0.011248,
+          0.007381
+        ],
+        "runs_better": 2,
+        "runs_worse": 6,
+        "usual_mistakes_of_this_model_only": 6,
+        "usual_mistakes_of_the_regression_only": 4
+      }
+    },
+    "forest": {
+      "seeds": 1,
+      "repeats": 10,
+      "runs": 10,
+      "accuracy": {
+        "mean": 0.961511,
+        "sd": 0.003149,
+        "min": 0.956063,
+        "max": 0.966608
+      },
+      "sensitivity": {
+        "mean": 0.939623,
+        "sd": 0.004872,
+        "min": 0.933962,
+        "max": 0.948113
+      },
+      "specificity": {
+        "mean": 0.97451,
+        "sd": 0.003838,
+        "min": 0.969188,
+        "max": 0.980392
+      },
+      "auc": {
+        "mean": 0.989681,
+        "sd": 0.000607,
+        "min": 0.988842,
+        "max": 0.990711
+      },
+      "brier": {
+        "mean": 0.031304,
+        "sd": 0.000707,
+        "min": 0.030284,
+        "max": 0.03258
+      },
+      "missed": {
+        "mean": 12.8,
+        "sd": 1.032796,
+        "min": 11.0,
+        "max": 14.0
+      },
+      "false_alarms": {
+        "mean": 9.1,
+        "sd": 1.37032,
+        "min": 7.0,
+        "max": 11.0
+      },
+      "against_logistic": {
+        "mean_difference": -0.01652,
+        "interval": [
+          -0.031283,
+          -0.002109
+        ],
+        "runs_better": 0,
+        "runs_worse": 10,
+        "usual_mistakes_of_this_model_only": 16,
+        "usual_mistakes_of_the_regression_only": 7
+      }
+    },
+    "boosting": {
+      "seeds": 1,
+      "repeats": 10,
+      "runs": 10,
+      "accuracy": {
+        "mean": 0.966784,
+        "sd": 0.004261,
+        "min": 0.959578,
+        "max": 0.973638
+      },
+      "sensitivity": {
+        "mean": 0.942453,
+        "sd": 0.005355,
+        "min": 0.933962,
+        "max": 0.948113
+      },
+      "specificity": {
+        "mean": 0.981232,
+        "sd": 0.004584,
+        "min": 0.971989,
+        "max": 0.988796
+      },
+      "auc": {
+        "mean": 0.992492,
+        "sd": 0.001661,
+        "min": 0.988412,
+        "max": 0.994041
+      },
+      "brier": {
+        "mean": 0.026149,
+        "sd": 0.002624,
+        "min": 0.023591,
+        "max": 0.032821
+      },
+      "missed": {
+        "mean": 12.2,
+        "sd": 1.135292,
+        "min": 11.0,
+        "max": 14.0
+      },
+      "false_alarms": {
+        "mean": 6.7,
+        "sd": 1.636392,
+        "min": 4.0,
+        "max": 10.0
+      },
+      "against_logistic": {
+        "mean_difference": -0.011248,
+        "interval": [
+          -0.024077,
+          0.001054
+        ],
+        "runs_better": 0,
+        "runs_worse": 10,
+        "usual_mistakes_of_this_model_only": 11,
+        "usual_mistakes_of_the_regression_only": 5
+      }
+    },
+    "network_last": {
+      "seeds": 5,
+      "repeats": 10,
+      "runs": 50,
+      "accuracy": {
+        "mean": 0.971353,
+        "sd": 0.004279,
+        "min": 0.957821,
+        "max": 0.977153
+      },
+      "sensitivity": {
+        "mean": 0.953868,
+        "sd": 0.007641,
+        "min": 0.938679,
+        "max": 0.966981
+      },
+      "specificity": {
+        "mean": 0.981737,
+        "sd": 0.005069,
+        "min": 0.969188,
+        "max": 0.991597
+      },
+      "auc": {
+        "mean": 0.987151,
+        "sd": 0.002944,
+        "min": 0.978701,
+        "max": 0.992773
+      },
+      "brier": {
+        "mean": 0.023389,
+        "sd": 0.002928,
+        "min": 0.018026,
+        "max": 0.033229
+      },
+      "missed": {
+        "mean": 9.78,
+        "sd": 1.619902,
+        "min": 7.0,
+        "max": 13.0
+      },
+      "false_alarms": {
+        "mean": 6.52,
+        "sd": 1.809724,
+        "min": 3.0,
+        "max": 11.0
+      },
+      "accuracy_by_seed": [
+        0.972056,
+        0.973286,
+        0.971002,
+        0.968366,
+        0.972056
+      ],
+      "against_logistic": {
+        "mean_difference": -0.006678,
+        "interval": [
+          -0.013743,
+          0.000176
+        ],
+        "runs_better": 1,
+        "runs_worse": 48,
+        "usual_mistakes_of_this_model_only": 3,
+        "usual_mistakes_of_the_regression_only": 3,
+        "by_seed": [
+          {
+            "mean_difference": -0.005975,
+            "interval": [
+              -0.014236,
+              0.002109
+            ],
+            "runs_better": 0,
+            "runs_worse": 10
+          },
+          {
+            "mean_difference": -0.004745,
+            "interval": [
+              -0.011951,
+              0.00246
+            ],
+            "runs_better": 1,
+            "runs_worse": 9
+          },
+          {
+            "mean_difference": -0.00703,
+            "interval": [
+              -0.015114,
+              0.000879
+            ],
+            "runs_better": 0,
+            "runs_worse": 10
+          },
+          {
+            "mean_difference": -0.009666,
+            "interval": [
+              -0.017399,
+              -0.002285
+            ],
+            "runs_better": 0,
+            "runs_worse": 10
+          },
+          {
+            "mean_difference": -0.005975,
+            "interval": [
+              -0.013533,
+              0.001054
+            ],
+            "runs_better": 0,
+            "runs_worse": 9
+          }
+        ]
+      }
+    },
+    "network_best": {
+      "seeds": 5,
+      "repeats": 10,
+      "runs": 50,
+      "accuracy": {
+        "mean": 0.971705,
+        "sd": 0.003828,
+        "min": 0.961336,
+        "max": 0.980668
+      },
+      "sensitivity": {
+        "mean": 0.953396,
+        "sd": 0.007482,
+        "min": 0.938679,
+        "max": 0.966981
+      },
+      "specificity": {
+        "mean": 0.982577,
+        "sd": 0.003973,
+        "min": 0.971989,
+        "max": 0.991597
+      },
+      "auc": {
+        "mean": 0.988333,
+        "sd": 0.002906,
+        "min": 0.977789,
+        "max": 0.993618
+      },
+      "brier": {
+        "mean": 0.022562,
+        "sd": 0.002335,
+        "min": 0.017612,
+        "max": 0.026834
+      },
+      "missed": {
+        "mean": 9.88,
+        "sd": 1.586165,
+        "min": 7.0,
+        "max": 13.0
+      },
+      "false_alarms": {
+        "mean": 6.22,
+        "sd": 1.418392,
+        "min": 3.0,
+        "max": 10.0
+      },
+      "accuracy_by_seed": [
+        0.972408,
+        0.972935,
+        0.972408,
+        0.969069,
+        0.971705
+      ],
+      "against_logistic": {
+        "mean_difference": -0.006327,
+        "interval": [
+          -0.013217,
+          7e-05
+        ],
+        "runs_better": 1,
+        "runs_worse": 46,
+        "usual_mistakes_of_this_model_only": 5,
+        "usual_mistakes_of_the_regression_only": 1,
+        "by_seed": [
+          {
+            "mean_difference": -0.005624,
+            "interval": [
+              -0.01406,
+              0.002289
+            ],
+            "runs_better": 0,
+            "runs_worse": 10
+          },
+          {
+            "mean_difference": -0.005097,
+            "interval": [
+              -0.012302,
+              0.001933
+            ],
+            "runs_better": 1,
+            "runs_worse": 7
+          },
+          {
+            "mean_difference": -0.005624,
+            "interval": [
+              -0.013533,
+              0.001933
+            ],
+            "runs_better": 0,
+            "runs_worse": 9
+          },
+          {
+            "mean_difference": -0.008963,
+            "interval": [
+              -0.01652,
+              -0.001933
+            ],
+            "runs_better": 0,
+            "runs_worse": 10
+          },
+          {
+            "mean_difference": -0.006327,
+            "interval": [
+              -0.013357,
+              0.000176
+            ],
+            "runs_better": 0,
+            "runs_worse": 10
+          }
+        ]
+      }
+    },
+    "ensemble": {
+      "seeds": 1,
+      "repeats": 10,
+      "runs": 10,
+      "accuracy": {
+        "mean": 0.975571,
+        "sd": 0.001539,
+        "min": 0.973638,
+        "max": 0.977153
+      },
+      "sensitivity": {
+        "mean": 0.961321,
+        "sd": 0.002983,
+        "min": 0.957547,
+        "max": 0.966981
+      },
+      "specificity": {
+        "mean": 0.984034,
+        "sd": 0.002306,
+        "min": 0.980392,
+        "max": 0.985994
+      },
+      "auc": {
+        "mean": 0.992691,
+        "sd": 0.00153,
+        "min": 0.990302,
+        "max": 0.994966
+      },
+      "brier": {
+        "mean": 0.019761,
+        "sd": 0.001021,
+        "min": 0.018243,
+        "max": 0.021186
+      },
+      "missed": {
+        "mean": 8.2,
+        "sd": 0.632456,
+        "min": 7.0,
+        "max": 9.0
+      },
+      "false_alarms": {
+        "mean": 5.7,
+        "sd": 0.823273,
+        "min": 5.0,
+        "max": 7.0
+      },
+      "against_logistic": {
+        "mean_difference": -0.00246,
+        "interval": [
+          -0.009842,
+          0.004569
+        ],
+        "runs_better": 0,
+        "runs_worse": 4,
+        "usual_mistakes_of_this_model_only": 5,
+        "usual_mistakes_of_the_regression_only": 3
+      }
+    }
+  }
+}

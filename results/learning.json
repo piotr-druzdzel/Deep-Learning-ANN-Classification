@@ -1,0 +1,196 @@
+{
+  "draws": 200,
+  "test_size": 114,
+  "sizes": [
+    20,
+    40,
+    80,
+    160,
+    320,
+    455
+  ],
+  "curve": {
+    "20": {
+      "logistic": {
+        "mean": 0.930614,
+        "low": 0.926216,
+        "high": 0.935012
+      },
+      "network_last": {
+        "mean": 0.872281,
+        "low": 0.865562,
+        "high": 0.878999
+      },
+      "network_best": {
+        "mean": 0.859868,
+        "low": 0.848306,
+        "high": 0.87143
+      },
+      "logistic_minus_network": {
+        "mean": 0.070746,
+        "low": 0.058742,
+        "high": 0.082749
+      },
+      "logistic_minus_network_with_all": {
+        "mean": -0.038553,
+        "low": -0.043326,
+        "high": -0.033779
+      },
+      "logistic_minus_network_with_twice": {
+        "mean": 0.022281,
+        "low": 0.016126,
+        "high": 0.028435
+      }
+    },
+    "40": {
+      "logistic": {
+        "mean": 0.948377,
+        "low": 0.944731,
+        "high": 0.952024
+      },
+      "network_last": {
+        "mean": 0.911404,
+        "low": 0.906504,
+        "high": 0.916303
+      },
+      "network_best": {
+        "mean": 0.908333,
+        "low": 0.902972,
+        "high": 0.913694
+      },
+      "logistic_minus_network": {
+        "mean": 0.040044,
+        "low": 0.034972,
+        "high": 0.045115
+      },
+      "logistic_minus_network_with_all": {
+        "mean": -0.020789,
+        "low": -0.02458,
+        "high": -0.016999
+      },
+      "logistic_minus_network_with_twice": {
+        "mean": 0.013246,
+        "low": 0.008396,
+        "high": 0.018095
+      }
+    },
+    "80": {
+      "logistic": {
+        "mean": 0.962149,
+        "low": 0.959647,
+        "high": 0.964652
+      },
+      "network_last": {
+        "mean": 0.938289,
+        "low": 0.934163,
+        "high": 0.942416
+      },
+      "network_best": {
+        "mean": 0.935132,
+        "low": 0.93078,
+        "high": 0.939483
+      },
+      "logistic_minus_network": {
+        "mean": 0.027018,
+        "low": 0.022896,
+        "high": 0.031139
+      },
+      "logistic_minus_network_with_all": {
+        "mean": -0.007018,
+        "low": -0.009562,
+        "high": -0.004473
+      },
+      "logistic_minus_network_with_twice": {
+        "mean": 0.008684,
+        "low": 0.005485,
+        "high": 0.011883
+      }
+    },
+    "160": {
+      "logistic": {
+        "mean": 0.969211,
+        "low": 0.967,
+        "high": 0.971421
+      },
+      "network_last": {
+        "mean": 0.955614,
+        "low": 0.952754,
+        "high": 0.958474
+      },
+      "network_best": {
+        "mean": 0.953465,
+        "low": 0.9501,
+        "high": 0.95683
+      },
+      "logistic_minus_network": {
+        "mean": 0.015746,
+        "low": 0.012772,
+        "high": 0.018719
+      },
+      "logistic_minus_network_with_all": {
+        "mean": 4.4e-05,
+        "low": -0.002238,
+        "high": 0.002326
+      },
+      "logistic_minus_network_with_twice": {
+        "mean": 0.003553,
+        "low": 0.001214,
+        "high": 0.005891
+      }
+    },
+    "320": {
+      "logistic": {
+        "mean": 0.974211,
+        "low": 0.97236,
+        "high": 0.976061
+      },
+      "network_last": {
+        "mean": 0.967632,
+        "low": 0.96541,
+        "high": 0.969854
+      },
+      "network_best": {
+        "mean": 0.965658,
+        "low": 0.963438,
+        "high": 0.967878
+      },
+      "logistic_minus_network": {
+        "mean": 0.008553,
+        "low": 0.006694,
+        "high": 0.010411
+      },
+      "logistic_minus_network_with_all": {
+        "mean": 0.005044,
+        "low": 0.003146,
+        "high": 0.006942
+      }
+    },
+    "455": {
+      "logistic": {
+        "mean": 0.977237,
+        "low": 0.975421,
+        "high": 0.979053
+      },
+      "network_last": {
+        "mean": 0.970921,
+        "low": 0.968791,
+        "high": 0.973052
+      },
+      "network_best": {
+        "mean": 0.969167,
+        "low": 0.966997,
+        "high": 0.971337
+      },
+      "logistic_minus_network": {
+        "mean": 0.00807,
+        "low": 0.00622,
+        "high": 0.00992
+      },
+      "logistic_minus_network_with_all": {
+        "mean": 0.00807,
+        "low": 0.00622,
+        "high": 0.00992
+      }
+    }
+  }
+}
