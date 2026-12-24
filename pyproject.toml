@@ -3,6 +3,8 @@ name = "cancer-ann"
 version = "2.0.0"
 description = "A neural network for breast-cancer diagnosis on the Wisconsin data, measured against simple models: accuracy, confidence, thresholds and the cases every model gets wrong."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Piotr Drużdżel" }]
 requires-python = ">=3.12"
 dependencies = [

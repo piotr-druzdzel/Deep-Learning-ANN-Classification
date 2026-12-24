@@ -38,6 +38,7 @@ Everything here runs in about a minute on a laptop with a dozen cores, without a
 12. [Run it yourself](#run-it-yourself)
 13. [Limits](#limits)
 14. [References](#references)
+15. [License](#license)
 
 ## The data
 
@@ -299,3 +300,7 @@ tests/                   56 tests
 - Mangasarian, Street, Wolberg. *Breast cancer diagnosis and prognosis via linear programming.* Operations Research 43(4), pages 570-577, 1995.
 - Bennett, Mangasarian. *Robust linear programming discrimination of two linearly inseparable sets.* Optimization Methods and Software 1, pages 23-34, 1992.
 - Wolberg, Mangasarian, Street, Street. *Breast Cancer Wisconsin (Diagnostic).* UCI Machine Learning Repository, 1993. doi:10.24432/C5DW2B.
+
+## License
+
+The code is available under the MIT licence, see [`LICENSE`](LICENSE). The data files in [`data/`](data) are not covered by it: the UCI Machine Learning Repository publishes them under CC BY 4.0, see [The data](#the-data).
