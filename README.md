@@ -54,18 +54,19 @@ Wisconsin Diagnostic Breast Cancer (WDBC): 569 breast masses sampled by fine-nee
 ## How it works
 
 ```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 260, "minNodeWidth": 50, "rankSpacing": 30, "nodeSpacing": 30, "diagramPadding": 10}}}%%
 flowchart LR
-    data["wdbc.data<br/>569 tumours, 30 features"] --> folds["10-fold cross-validation<br/>repeated 10 times"]
+    data["wdbc.data<br/>569 tumours,<br/>30 features"] --> folds["10-fold cross-<br/>validation,<br/>10 times"]
     folds --> train["Training part<br/>9 folds"]
-    folds --> test["Test part<br/>1 fold, never trained on"]
-    train --> nets["Neural network<br/>5 training seeds"]
-    nets --> average["Average of the 5"]
-    train --> simple["Simple models<br/>logistic regression, SVM,<br/>trees, neighbours"]
-    average --> scores["Predictions for<br/>the test part"]
+    folds --> test["Test part<br/>1 fold, never<br/>trained on"]
+    train --> nets["Neural network<br/>average of 5<br/>training seeds"]
+    train --> simple["Simple models<br/>logistic regression,<br/>SVM, trees, neighbours"]
+    nets --> scores["Predictions for<br/>the test part"]
     simple --> scores
     test --> scores
-    scores --> results["results/<br/>JSON and CSV"]
-    results --> figures["Figures and tables<br/>of this page"]
+    scores --> results["results/, figures<br/>and tables<br/>of this page"]
+    results ~~~ pad["...................."]:::pad
+    classDef pad fill:none,stroke:none,color:transparent
 ```
 
 Every model is trained on nine tenths of the patients and asked about the tenth it has not seen; this is repeated until every patient has been asked about ten times. All models get the same folds, so they can be compared patient by patient. Scaling is fitted on the training part only.
@@ -73,12 +74,15 @@ Every model is trained on nine tenths of the patients and asked about the tenth 
 ## The network, and two steps that improved it
 
 ```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 260, "minNodeWidth": 50, "rankSpacing": 30, "nodeSpacing": 30, "diagramPadding": 10}}}%%
 flowchart LR
     features["30 features<br/>scaled to 0..1"] --> hidden1["Dense 30<br/>ReLU, dropout 25%"]
     hidden1 --> hidden2["Dense 20<br/>ReLU, dropout 25%"]
     hidden2 --> hidden3["Dense 10<br/>ReLU, dropout 25%"]
     hidden3 --> output["Dense 1<br/>sigmoid"]
-    output --> answer["Probability of<br/>malignant"]
+    output --> answer["Probability<br/>of malignant"]
+    answer ~~~ pad["...................."]:::pad
+    classDef pad fill:none,stroke:none,color:transparent
 ```
 
 - **Size:** 1,771 parameters.
