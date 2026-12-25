@@ -1,6 +1,6 @@
 # Breast-cancer diagnosis with a neural network
 
-[![CI](https://github.com/piotr-druzdzel/Deep-Learning-ANN-Classification-Cancer-Prediction/actions/workflows/ci.yml/badge.svg)](https://github.com/piotr-druzdzel/Deep-Learning-ANN-Classification-Cancer-Prediction/actions/workflows/ci.yml)
+[![CI](https://github.com/piotr-druzdzel/Deep-Learning-ANN-Classification/actions/workflows/ci.yml/badge.svg)](https://github.com/piotr-druzdzel/Deep-Learning-ANN-Classification/actions/workflows/ci.yml)
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.16-ee4c2c)
 
